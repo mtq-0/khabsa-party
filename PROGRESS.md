@@ -5,6 +5,9 @@ Living log. Newest status first. See docs/ for architecture, rules and deploymen
 ## Status
 - Stage: feature-complete build, tested locally; ready for your review and a Cloudflare deployment.
 
+## Live
+- https://khabsa.mtq974410.workers.dev (Cloudflare Workers, deployed 2026-12-30). Verified live: home, room links, photos, security headers, guest + account registration, and `scripts/sim.mjs` (4 bots: outsider, most-likely, speed-quiz, a 3-game party) passed against it.
+
 ## Done
 - Reference analysis of the original KHABSA (read-only clone, never modified): 8 modes, ~6,600 content items, 225 licensed photo pairs extracted to `content/` + `public/photos/`.
 - Architecture: Cloudflare Worker + one Durable Object per room (hibernating WebSockets, alarms = authoritative timers) + D1 + static assets. React 19 + Vite client, no state library.
@@ -39,5 +42,4 @@ Living log. Newest status first. See docs/ for architecture, rules and deploymen
 - No email verification / password reset (no mail provider).
 
 ## Blockers / needs owner
-- Deployment needs your Cloudflare account (not done, by request).
 - TURN relay for voice on restrictive networks needs a Cloudflare Realtime TURN key (optional).

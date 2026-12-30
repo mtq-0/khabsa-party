@@ -6,6 +6,6 @@
   "assets": { "directory": "dist/client", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/ws/*"] },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomDO" }, { "name": "LIMITER", "class_name": "LimiterDO" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO", "LimiterDO"] }],
-  "d1_databases": [{ "binding": "DB", "database_name": "khabsa", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "khabsa", "database_id": "a4fef437-ef8c-45c6-b4f0-fbde0f6214de", "migrations_dir": "migrations" }],
   "observability": { "enabled": true }
 }
