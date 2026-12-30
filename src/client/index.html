@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0F2A3A" />
+    <meta name="description" content="خبصة — ألعاب جماعية أونلاين للشلة والعيلة. بدون تحميل، من المتصفح." />
+    <meta property="og:title" content="خبصة | KHABSA" />
+    <meta property="og:description" content="اللعب بلّش... والخبصة علينا! 20 لعبة جماعية للشلة." />
+    <meta property="og:image" content="/og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>خبصة | KHABSA</title>
+    <style>
+      /* boot screen before JS: no white flash */
+      html,body{margin:0;background:#0F2A3A;height:100%}
+      #boot{position:fixed;inset:0;display:grid;place-items:center}
+      #boot i{width:56px;height:56px;border-radius:50%;border:6px solid #FFB627;border-top-color:transparent;animation:s 0.8s linear infinite}
+      @keyframes s{to{transform:rotate(360deg)}}
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot"><i></i></div></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

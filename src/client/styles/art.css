@@ -1,0 +1,188 @@
+/* Character animation: transforms only (compositor friendly). */
+.chr {
+  overflow: visible;
+}
+.chr .chr-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.chr:not(.still) .chr-body {
+  animation: chr-breathe 2.8s ease-in-out infinite;
+}
+.chr:not(.still) .eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chr-blink 4.6s infinite;
+}
+.chr.ex-laugh .chr-body {
+  animation: chr-laugh 0.32s ease-in-out infinite alternate;
+}
+.chr.ex-talk .mouth-talk {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chr-talk 0.2s ease-in-out infinite alternate;
+}
+.chr.ex-surprised .chr-body {
+  animation: chr-jump 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) 1, chr-breathe 2.8s 0.55s ease-in-out infinite;
+}
+.chr.ex-exposed .chr-body {
+  animation: chr-shake 0.12s linear 6, chr-breathe 2.8s 0.8s ease-in-out infinite;
+}
+.chr.ex-win .chr-body {
+  animation: chr-hop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.chr.ex-lose .chr-body {
+  animation: chr-sag 2.4s ease-in-out infinite;
+}
+.chr.ex-think .chr-body,
+.chr.ex-confused .chr-body {
+  animation: chr-tilt 2.2s ease-in-out infinite;
+}
+.chr.ex-suspicious .chr-body {
+  animation: chr-lean 1.8s ease-in-out infinite;
+}
+
+@keyframes chr-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(0.985, 1.025);
+  }
+}
+@keyframes chr-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes chr-laugh {
+  from {
+    transform: translateY(0) rotate(-3deg) scale(1.02, 0.97);
+  }
+  to {
+    transform: translateY(-5px) rotate(3deg) scale(0.98, 1.03);
+  }
+}
+@keyframes chr-talk {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
+}
+@keyframes chr-jump {
+  0% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  40% {
+    transform: translateY(-26px) scale(0.92, 1.1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes chr-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+@keyframes chr-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  45% {
+    transform: translateY(-18px) scale(0.96, 1.05) rotate(-3deg);
+  }
+}
+@keyframes chr-sag {
+  0%,
+  100% {
+    transform: scale(1.02, 0.96) translateY(2px);
+  }
+  50% {
+    transform: scale(1.04, 0.93) translateY(4px);
+  }
+}
+@keyframes chr-tilt {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes chr-lean {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  50% {
+    transform: translateX(4px) rotate(3deg);
+  }
+}
+
+/* ---------------------------------------------------------------- logo */
+.logo {
+  overflow: visible;
+}
+.logo .logo-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: logo-lid 5s ease-in-out infinite;
+}
+.logo .logo-pupil {
+  animation: logo-look 5s ease-in-out infinite;
+}
+.logo-anim .logo-l {
+  animation: logo-drop 0.7s cubic-bezier(0.25, 1.6, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 0.09s + 0.1s);
+}
+.logo-anim .logo-eye {
+  animation: logo-pop 0.6s 0.55s cubic-bezier(0.25, 1.8, 0.4, 1) both;
+}
+.logo-anim .logo-en {
+  animation: rise-in 0.5s 0.75s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+@keyframes logo-drop {
+  from {
+    transform: translateY(-500px) scale(1, 1.3);
+    opacity: 0;
+  }
+}
+@keyframes logo-pop {
+  from {
+    scale: 0;
+  }
+}
+@keyframes logo-lid {
+  0%, 30%, 100% { transform: scaleY(0.62); }
+  40%, 44% { transform: scaleY(1.02); }
+  50%, 80% { transform: scaleY(0.35); }
+}
+@keyframes logo-look {
+  0%, 20% { transform: translate(0, 0); }
+  30%, 45% { transform: translate(55px, 0); }
+  55%, 75% { transform: translate(-40px, 10px); }
+  90%, 100% { transform: translate(0, 0); }
+}
+.skyline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.skyline .star-tw { animation: twinkle 3s ease-in-out infinite; }
+.skyline .win-flicker { animation: twinkle 6s ease-in-out infinite; }
+.skyline .string-lights { transform-origin: 50% 0; animation: sway 9s ease-in-out infinite; }
+.cover { display: block; width: 100%; height: auto; }

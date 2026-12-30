@@ -1,0 +1,159 @@
+/* KHABSA 2.0 — "سطوح عمّان" visual system.
+   Ink outlines, hard offset shadows, sticker/ticket shapes, warm lights over a night-teal city. */
+
+@import '@fontsource-variable/marhey/wght.css';
+@import '@fontsource-variable/baloo-bhaijaan-2/wght.css';
+
+:root {
+  --ink: #1a1423;
+  --ink-2: #2b2236;
+  --night: #0f2a3a;
+  --night-2: #123b4f;
+  --teal: #145c6e;
+  --stone: #f4e9d8;
+  --stone-2: #e8d5b5;
+  --sand: #d9b98a;
+  --saffron: #ffb627;
+  --lemon: #ffd23f;
+  --tomato: #ff5a36;
+  --rose: #ff7aa2;
+  --mint: #3ddc97;
+  --sky: #49c6e5;
+  --violet: #a47dff;
+  --good: #3ddc97;
+  --bad: #ff5a36;
+
+  --font-display: 'Marhey Variable', 'Baloo Bhaijaan 2 Variable', system-ui, sans-serif;
+  --font-ui: 'Baloo Bhaijaan 2 Variable', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+
+  --line: 3px;
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 24px;
+  --shadow: 0 5px 0 var(--ink);
+  --shadow-s: 0 3px 0 var(--ink);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  /* per-game identity, set by screens */
+  --g1: var(--saffron);
+  --g2: var(--tomato);
+  --g3: var(--ink);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--stone);
+  background: var(--night);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lemon);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* numbers and latin snippets inside Arabic text */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+bdi {
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* low quality mode: no ambient animation, no blur */
+.lowfx *,
+.lowfx *::before,
+.lowfx *::after {
+  backdrop-filter: none !important;
+}
+.lowfx .ambient {
+  animation: none !important;
+}
