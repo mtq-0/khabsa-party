@@ -17,6 +17,15 @@ const faces = ['sunglasses', 'mustache', 'glasses', 'monocle', 'mask', null];
 const necks = ['bowtie', 'scarf', 'chain', 'medal', 'tie', null];
 
 function Lab() {
+  if (view === 'icon') return (<div style={{ width: 512, height: 512, display: 'grid', placeItems: 'center', background: 'transparent' }}><Mark size={512} /></div>);
+  if (view === 'og') return (
+    <div style={{ position: 'relative', width: 1200, height: 630, overflow: 'hidden' }}>
+      <Skyline />
+      <div style={{ position: 'absolute', top: 40, left: 0, right: 0, display: 'grid', justifyItems: 'center' }}><Logo width={640} /></div>
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 6 }}>
+        {(['qattous', 'dalleh', 'falafel', 'khazzoun', 'battikh', 'boumeh', 'jammoul'] as const).map((c, i) => <Character key={c} avatar={{ c, col: -1, hat: c === 'khazzoun' ? 'shmagh' : c === 'falafel' ? 'party' : null, face: null, neck: null }} expr={(['laugh', 'suspicious', 'win', 'surprised', 'laugh', 'think', 'exposed'] as const)[i]} size={c === 'khazzoun' ? 210 : 150} still />)}
+      </div>
+    </div>);
   if (view === 'covers') return (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10, padding: 10, background: '#0F2A3A' }}>{GAME_IDS.map((g) => <div key={g} style={{ border: '3px solid #1A1423', borderRadius: 16, overflow: 'hidden' }}><Cover id={g} /></div>)}</div>);
   if (view === 'sky') return (<div style={{ height: '100vh' }}><Skyline /></div>);
   if (view === 'logo') return (<div style={{ padding: 30, background: '#0F2A3A', display: 'flex', gap: 30, alignItems: 'center' }}><Logo width={600} /><Mark size={160} /><Mark size={32} /></div>);

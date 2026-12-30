@@ -1,6 +1,7 @@
 /** ارسم وخمّن */
 import { useEffect, useState } from 'react';
 import { sfx } from '../audio/audio.ts';
+import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { Btn } from '../ui/kit.tsx';
 import { DrawCanvas, Tools, useSharedCanvas } from './Canvas.tsx';
@@ -27,6 +28,12 @@ export default function DrawGuess(p: GameProps) {
     return (
       <div className="g-screen">
         <Head p={p} title={mine.drawer ? 'اختار شو بدك ترسم' : <><Name p={p} id={g.drawer} /> عم يختار...</>} />
+        {!mine.drawer && p.m(g.drawer) && (
+          <div className="wait-stage">
+            <Character avatar={p.m(g.drawer)!.avatar} expr="think" size={140} />
+            <span>جهّز حالك تخمّن...</span>
+          </div>
+        )}
         {mine.drawer && g.choices && (
           <div className="choices" style={{ ['--cols' as string]: 1 }}>
             {(g.choices as string[]).map((w, i) => (

@@ -24,7 +24,7 @@ export const me = new Store<Me | null | undefined>(undefined);
 
 export async function loadMe() {
   try {
-    me.set(await api<Me>('/me'));
+    me.set(await api<Me | null>('/session'));
   } catch {
     me.set(null);
   }

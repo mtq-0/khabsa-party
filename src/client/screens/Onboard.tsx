@@ -11,7 +11,7 @@ import { Btn } from '../ui/kit.tsx';
 const STARTERS = CHARACTER_IDS.filter((c) => CHARACTERS[c].unlock <= 1);
 
 /** First visit: name + a starter character. Creates a guest account (upgrade later in the profile). */
-export function Onboard({ reason }: { reason?: 'room' }) {
+export function Onboard({ reason, embedded }: { reason?: 'room'; embedded?: boolean }) {
   const [name, setName] = useState(() => localStorage.getItem('khabsa:lastName') ?? '');
   const [c, setC] = useState<Avatar['c']>(() => STARTERS[Math.floor(Math.random() * STARTERS.length)]);
   const [busy, setBusy] = useState(false);
@@ -32,10 +32,8 @@ export function Onboard({ reason }: { reason?: 'room' }) {
       setBusy(false);
     }
   };
-  return (
-    <div className="screen onboard">
-      <Skyline />
-      <div className="onboard-card paper rise">
+  const card = (
+      <div className={`onboard-card ${embedded ? '' : 'paper'} rise`}>
         <Logo width={190} english={false} />
         <h1>{reason === 'room' ? 'قبل ما تفوت عالغرفة...' : 'أهلاً بالخبصة!'}</h1>
         <p className="muted">شو اسمك؟ واختار شخصيتك (بتقدر تغيّرها بعدين).</p>
@@ -60,6 +58,12 @@ export function Onboard({ reason }: { reason?: 'room' }) {
           </Btn>
         </form>
       </div>
+  );
+  if (embedded) return card;
+  return (
+    <div className="screen onboard">
+      <Skyline />
+      {card}
     </div>
   );
 }

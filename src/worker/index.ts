@@ -80,6 +80,12 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(env, '', 0) });
   }
 
+  if (path === '/session' && m === 'GET') {
+    // like /me, but "no session" is a normal answer (no 401 noise on first visit)
+    const u = await currentUser(env, req);
+    return json(u ? await meView(env, u) : null);
+  }
+
   // everything below needs a session
   const me = await requireUser(env, req);
 

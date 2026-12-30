@@ -21,7 +21,7 @@ function SettingsForm({ room, game }: { room: RoomView; game: GameId }) {
     if (f.type === 'number')
       return (
         <div className="stepper">
-          <Btn size="sm" kind="stone" icon="x" aria-label="أقل" onClick={() => set(f.key, Math.max(f.min, Number(s[f.key]) - (f.step ?? 1)))} className="minus" />
+          <Btn size="sm" kind="stone" icon="minus" aria-label="أقل" onClick={() => set(f.key, Math.max(f.min, Number(s[f.key]) - (f.step ?? 1)))} />
           <b className="ltr">
             {String(s[f.key])}
             {f.unit ? <small> ث</small> : null}

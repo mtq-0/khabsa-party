@@ -12,10 +12,11 @@ const INK = '#1A1423';
 function Prop({ k, x, y, col }: { k: PropKind; x: number; y: number; col?: number }) {
   const X = x * 8;
   const Y = y * 5;
+  const S = 1.7;
   switch (k) {
     case 'cat':
       return (
-        <g transform={`translate(${X} ${Y})`}>
+        <g transform={`translate(${X} ${Y}) scale(${S})`}>
           <path d="M-16 20 C-18 4 -12 -4 -10 -12 L-6 -4 L6 -4 L10 -12 C12 -4 18 4 16 20 Z" fill="#333044" stroke={INK} strokeWidth={3} />
           <circle cx={-4} cy={2} r={2.4} fill="#FFD23F" />
           <circle cx={5} cy={2} r={2.4} fill="#FFD23F" />
@@ -24,7 +25,7 @@ function Prop({ k, x, y, col }: { k: PropKind; x: number; y: number; col?: numbe
       );
     case 'balloon':
       return (
-        <g transform={`translate(${X} ${Y})`}>
+        <g transform={`translate(${X} ${Y}) scale(${S})`}>
           <path d="M0 22 q4 14 -2 30" stroke={INK} strokeWidth={2} fill="none" />
           <ellipse cx={0} cy={0} rx={14} ry={18} fill={SCENE_COLORS[col ?? 0].hex} stroke={INK} strokeWidth={3} />
           <path d="M-3 18 h6 l-3 5 z" fill={SCENE_COLORS[col ?? 0].hex} stroke={INK} strokeWidth={2} />
@@ -33,24 +34,24 @@ function Prop({ k, x, y, col }: { k: PropKind; x: number; y: number; col?: numbe
       );
     case 'pigeon':
       return (
-        <g transform={`translate(${X} ${Y})`}>
+        <g transform={`translate(${X} ${Y}) scale(${S})`}>
           <path d="M-14 4 C-12 -8 6 -10 12 -2 L20 -4 L14 2 C12 10 -6 12 -14 4 Z" fill="#B8C4D6" stroke={INK} strokeWidth={3} />
           <path d="M-4 -2 C2 -12 10 -10 8 -2" fill="#8E9BB0" stroke={INK} strokeWidth={2} />
           <circle cx={10} cy={-3} r={1.6} fill={INK} />
         </g>
       );
     case 'star':
-      return <path transform={`translate(${X} ${Y}) scale(0.9)`} d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3 Z" fill="#FFE97A" stroke={INK} strokeWidth={2} />;
+      return <path transform={`translate(${X} ${Y}) scale(1.4)`} d="M0 -10 L3 -3 L10 -3 L4 2 L6 10 L0 5 L-6 10 L-4 2 L-10 -3 L-3 -3 Z" fill="#FFE97A" stroke={INK} strokeWidth={2} />;
     case 'plant':
       return (
-        <g transform={`translate(${X} ${Y})`}>
+        <g transform={`translate(${X} ${Y}) scale(${S})`}>
           <path d="M-12 8 H12 L8 26 H-8 Z" fill="#D9764A" stroke={INK} strokeWidth={3} />
           <path d="M0 8 C-10 -6 -16 -10 -18 -18 C-6 -16 -2 -6 0 8 C4 -8 10 -16 18 -20 C18 -8 8 0 0 8" fill="#3DDC97" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
         </g>
       );
     case 'tank':
       return (
-        <g transform={`translate(${X} ${Y})`}>
+        <g transform={`translate(${X} ${Y}) scale(${S})`}>
           <rect x={-18} y={-14} width={36} height={34} rx={6} fill="#C9CED6" stroke={INK} strokeWidth={3} />
           <ellipse cx={0} cy={-14} rx={18} ry={5} fill="#E6E9EE" stroke={INK} strokeWidth={3} />
           <path d="M-12 20 v8 M12 20 v8" stroke={INK} strokeWidth={4} />
@@ -88,7 +89,7 @@ export const SceneView = memo(function SceneView({ spec, className = '' }: { spe
         <Prop key={i} {...pr} />
       ))}
       {spec.people.map((pp, i) => (
-        <Character key={i} avatar={{ c: pp.c, col: -1, hat: pp.hat, face: pp.face, neck: null }} colorOverride={SCENE_COLORS[pp.col].hex} size={130} x={pp.x * 8 - 65} y={300} still />
+        <Character key={i} avatar={{ c: pp.c, col: -1, hat: pp.hat, face: pp.face, neck: null }} colorOverride={SCENE_COLORS[pp.col].hex} size={170} x={pp.x * 8 - 85} y={262} still />
       ))}
     </svg>
   );

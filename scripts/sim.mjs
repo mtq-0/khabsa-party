@@ -269,6 +269,38 @@ for (const g of ONLY.length ? ONLY : GAMES) {
   if (N < need) continue;
   await playGame(bots, g);
 }
+// KHABSA PARTY: 3 games in a row inside the same room, with automatic transitions
+if (!ONLY.length || ONLY.includes('party')) {
+  const host = bots[0];
+  await host.act('set-game', { game: 'party' });
+  await host.act('settings', { game: 'party', playlist: ['most-likely', 'same-brain', 'speed-quiz'], length: 'short' });
+  const r = await host.act('start');
+  check(r.ok, `party start: ${r.msg}`);
+  const seen = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240_000) {
+    await sleep(300);
+    const st = host.state;
+    if (st.party?.finished && st.stage === 'results') break;
+    if (st.stage === 'results' && st.party && !st.party.finished) await host.act('party-next');
+    if (st.stage !== 'playing' || !st.game) continue;
+    if (seen[seen.length - 1] !== st.game.gameId) seen.push(st.game.gameId);
+    for (const b of bots) {
+      const bg = b.state.game;
+      if (!bg) continue;
+      const mv = moves(bg, b.state.me, b.state);
+      if (mv.length) b.act1(`g:${rnd(mv)[0]}`, rnd(mv)[1], bg.key);
+    }
+    await host.act('g:host:skip', {});
+  }
+  const st = host.state;
+  check(JSON.stringify(seen) === JSON.stringify(['most-likely', 'same-brain', 'speed-quiz']), `party order ${seen.join(',')}`);
+  check(!!st.party?.finished && (st.party?.stats?.length ?? 0) > 0, 'party finished with funny stats');
+  console.log(`  ${st.party?.finished ? '✓' : '✗'} party: ${seen.join(' → ')}; stats: ${(st.party?.stats ?? []).map((x) => x.title).join('، ')}`);
+  check(st.code === room.code, 'same room for the whole party');
+  await host.act('to-lobby');
+}
+
 const hist = await (await fetch(`${BASE}/api/history`, { headers: { Cookie: players[1].cookie } })).json();
 check(hist.length > 0, 'matches recorded in D1 history');
 const me = await (await fetch(`${BASE}/api/me`, { headers: { Cookie: players[1].cookie } })).json();

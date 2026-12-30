@@ -109,6 +109,13 @@ export default function Outsider(p: GameProps) {
             </Btn>
           </div>
           {peek && <MyCard p={p} compact />}
+          <div className="turn-track" aria-label="مين سأل">
+            {g.players.map((id) => (
+              <span key={id} className={`chip ${(g.asked?.[id] ?? 0) > 0 ? 'done' : ''}`}>
+                <bdi>{nm(p, id)}</bdi> <span className="ltr">{g.asked?.[id] ?? 0}</span>
+              </span>
+            ))}
+          </div>
           {ready.length > 0 && <Waiting p={p} done={ready} label="لسا مش جاهزين" />}
         </div>
       );

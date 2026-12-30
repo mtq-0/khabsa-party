@@ -299,3 +299,6 @@ export function resumeVoiceAudio() {
   for (const p of peers.values()) if (p.audio.paused && p.audio.srcObject) p.audio.play().catch(() => {});
   patch({ error: null });
 }
+
+// test hook (local development only): lets the browser voice test read connection state
+if (['localhost', '127.0.0.1'].includes(location.hostname)) (window as unknown as { __voice: typeof voice }).__voice = voice;

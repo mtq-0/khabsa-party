@@ -79,10 +79,18 @@ export default function InnocentSuspect(p: GameProps) {
               عرفته! بدي أتهم
             </Btn>
           )}
-          <details className="peek">
-            <summary>بطاقتي وملف القضية</summary>
-            {roleCard}
-          </details>
+          <div className="role-strip">
+            <span className="chip saffron">إنت: {ROLE[mine.role]}</span>
+            <small className="grow">{mine.role === 'suspect' ? 'ما بتعرف التفاصيل... جاوب بثقة!' : 'لا تفضح التفاصيل للمتهم.'}</small>
+          </div>
+          {mine.role === 'suspect' ? (
+            <div className="case-file paper">
+              <small>عنوان القضية</small>
+              <h3>{g.title}</h3>
+            </div>
+          ) : (
+            file
+          )}
         </div>
       );
     case 'accuse':

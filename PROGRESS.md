@@ -3,7 +3,7 @@
 Living log. Newest status first. See docs/ for architecture, rules and deployment.
 
 ## Status
-- Stage: core build done; visual QA + polish in progress.
+- Stage: feature-complete build, tested locally; ready for your review and a Cloudflare deployment.
 
 ## Done
 - Reference analysis of the original KHABSA (read-only clone, never modified): 8 modes, ~6,600 content items, 225 licensed photo pairs extracted to `content/` + `public/photos/`.
@@ -16,15 +16,27 @@ Living log. Newest status first. See docs/ for architecture, rules and deploymen
 - Voice: WebRTC mesh over room signalling, mute, per-player volume, device switch, speaking indicators, optional TURN.
 - Client screens: intro, onboarding, home, games gallery, studio, profile/account, friends, leaderboard, settings, room (lobby, countdown, game intro, 20 game screens, results, party standings).
 
-## Test results (latest)
-- `npm test` (vitest): 55/55 — engines (all 20 modes finish on timers, JSON persistence) + room lifecycle.
-- `node scripts/sim.mjs` against `wrangler dev`: 5 independent WebSocket players played all 20 modes to results; refresh mid-game; anonymous + cross-origin sockets rejected; non-host start rejected; matches recorded in D1.
+## Test results (2026-12-30, this sandbox: Linux, Node 24, Chromium headless 161, wrangler 4.177 local workerd + D1)
+| Suite | Result |
+|---|---|
+| `npm run typecheck` | PASSED |
+| `npm test` (vitest, 80 tests: all 20 modes finish on timers + survive JSON persistence, room lifecycle, scoring rules, view privacy per mode, Arabic matching, profanity, avatars, XP) | PASSED 80/80 |
+| `node scripts/sim.mjs` (5 independent WebSocket players, all 20 modes to results, refresh mid-game, anonymous socket → 401, foreign Origin → 403, non-host start rejected, wire-level secret checks, D1 history/XP/achievements) | PASSED |
+| `node scripts/sim.mjs … party` (3-game playlist in one room, auto scoring, funny stats) | PASSED |
+| `node scripts/voice-test.mjs` (two Chromium players, fake mics, same machine: peers `connected`, remote speech detected, mute shown) | PASSED |
+| `node scripts/tour.mjs` (host in a real browser at 390×844 and 1280×800 + socket bots; ~190 screenshots of every menu and every game phase; zero page errors) | PASSED, screenshots reviewed, issues fixed (minus/skip icons, onboarding sheet, podium names, suspect screen, draw-guess wait state, eyewitness scale, desktop canvas size) |
 
-## Remaining
-- Browser e2e (Playwright, multiple contexts) + screenshots of all screens, visual review and fixes.
-- Party-mode browser run; voice test with fake media between two browsers.
-- Performance measurement (bundle, Lighthouse-style metrics, FPS on draw screen).
-- Docs: ARCHITECTURE, GAME_RULES (differences from original), VOICE, DEPLOYMENT, SECURITY.
+## Performance (measured with scripts/perf.mjs, headless Chromium, so GPU numbers are indicative only)
+- Initial transfer: JS 117 KB, CSS 11 KB, fonts 121 KB (Arabic + Latin subsets, woff2). Game screens are lazy chunks of 1–6 KB.
+- Home interactive: 205 ms unthrottled; 1.39 s with CPU ×4 slowdown + 1.6 Mbps / 150 ms RTT.
+- JS heap on home: 9.5 MB. Idle animated home: 60 fps (also under CPU ×4).
+- Not measured: real devices, Lighthouse scores, long-session memory.
+
+## Not done / known gaps
+- UI strings are inline Arabic in components (game texts in `shared/games.ts`); no extracted i18n catalogue yet — needed before adding another language.
+- Not tested: Firefox, WebKit/Safari, physical iOS/Android phones, voice across different networks / TURN, production Cloudflare, load testing.
+- No admin/moderation dashboard: reports are stored in D1 `reports` and must be read with `wrangler d1 execute`.
+- No email verification / password reset (no mail provider).
 
 ## Blockers / needs owner
 - Deployment needs your Cloudflare account (not done, by request).

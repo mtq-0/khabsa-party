@@ -27,7 +27,7 @@ export function Head({ p, title, sub, children }: { p: GameProps; title?: ReactN
       {children}
       <Timer deadline={g.deadline} secs={g.secs} paused={g.paused} size={58} />
       {host && g.deadline != null && (
-        <Btn size="sm" kind="ghost" icon="back" aria-label="تخطّى (المضيف)" title="تخطّى" onClick={() => send('host:skip', {}, { quiet: true })} />
+        <Btn size="sm" kind="ghost" icon="skip" aria-label="تخطّى (المضيف)" title="تخطّى" onClick={() => send('host:skip', {}, { quiet: true })} />
       )}
     </header>
   );

@@ -43,7 +43,7 @@ export function PlaySheet({ open, onClose, game }: { open: boolean; onClose: () 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  if (open && !user) return <Sheet open onClose={onClose} label="ادخل"><Onboard /></Sheet>;
+  if (open && !user) return <Sheet open onClose={onClose} label="ادخل"><Onboard embedded /></Sheet>;
   const create = async () => {
     setBusy(true);
     setErr('');
