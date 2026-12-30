@@ -7,12 +7,20 @@ import { Banner, Choices, Head, Name, NextBtn, PickPlayer, Points, SecretCard, V
 
 interface Credit { a: string; l: string; u: string }
 
+export const imgUrl = (k: string, size = 'w780') => (k.startsWith('tmdb:') ? `https://image.tmdb.org/t/p/${size}${k.slice(5)}` : `/photos/${k}.webp`);
+
 function Photo({ k, credit }: { k: string | null | undefined; credit?: Credit | null }) {
   if (!k) return null;
   return (
     <figure className="photo">
-      <img src={`/photos/${k}.webp`} alt="" draggable={false} />
-      {credit && (
+      <img src={imgUrl(k)} alt="" draggable={false} referrerPolicy="no-referrer" />
+      {credit && credit.a === 'TMDB' ? (
+        <figcaption>
+          <a href={credit.u} target="_blank" rel="noopener noreferrer">
+            صورة من TMDB
+          </a>
+        </figcaption>
+      ) : credit && (
         <figcaption>
           <a href={credit.u} target="_blank" rel="noopener noreferrer">
             {credit.a}
@@ -26,7 +34,7 @@ function Photo({ k, credit }: { k: string | null | undefined; credit?: Credit | 
 
 function MyCard({ p, compact }: { p: GameProps; compact?: boolean }) {
   const { g } = p;
-  const me = g.me as { role?: string; word?: string; category?: string | null; image?: string | null };
+  const me = g.me as { role?: string; word?: string; poster?: string | null; category?: string | null; image?: string | null };
   const pic = g.variant === 'picture';
   const isOut = me.role === 'outsider';
   return (
@@ -45,6 +53,7 @@ function MyCard({ p, compact }: { p: GameProps; compact?: boolean }) {
       ) : (
         <>
           <small className="muted">الكلمة السرية</small>
+          {me.poster && <img className="poster" src={`https://image.tmdb.org/t/p/w342${me.poster}`} alt="" referrerPolicy="no-referrer" />}
           <p className="big-word">{me.word}</p>
           <p className="muted">التصنيف: {me.category}</p>
         </>
@@ -57,7 +66,7 @@ export default function Outsider(p: GameProps) {
   const { g, me, send } = p;
   const [peek, setPeek] = useState(false);
   const mine = g.me as { isPlayer: boolean; voted?: string | null; options?: string[]; guess?: string | null; role?: string };
-  const rv = g.reveal as null | { outsiders: string[]; caught: string[]; answer: string | null; imgA: string | null; imgB: string | null; labelB: string | null; credits: { a: Credit; b: Credit } | null; guesses: Record<string, string>; pts: Record<string, number>; counts: Record<string, number> };
+  const rv = g.reveal as null | { outsiders: string[]; caught: string[]; answer: string | null; poster?: string | null; imgA: string | null; imgB: string | null; labelB: string | null; credits: { a: Credit; b: Credit } | null; guesses: Record<string, string>; pts: Record<string, number>; counts: Record<string, number> };
   const pic = g.variant === 'picture';
   const ready: string[] = g.ready ?? [];
   if (!mine.isPlayer) return <Spectate p={p} />;
@@ -185,7 +194,10 @@ export default function Outsider(p: GameProps) {
               )}
             </div>
           ) : (
-            <p className="big-word pop">{rv!.answer}</p>
+            <div className="center-stack">
+              {rv!.poster && <img className="poster pop" src={`https://image.tmdb.org/t/p/w342${rv!.poster}`} alt="" referrerPolicy="no-referrer" />}
+              <p className="big-word pop">{rv!.answer}</p>
+            </div>
           )}
           {Object.entries(rv!.guesses).map(([k, v]) => (
             <Banner key={k} tone={v === rv!.answer ? 'mint' : 'tomato'}>

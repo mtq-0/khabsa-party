@@ -23,5 +23,7 @@ import laugh from '../../content/laugh.json';
 import five from '../../content/five.json';
 import pairs from '../../content/pairs.json';
 import synonyms from '../../content/synonyms.json';
+import pictureTmdb from '../../content/picture-tmdb.json';
+import posters from '../../content/tmdb-posters.json';
 
-export const BANKS = { categories, word, draw, qpair, likely, taboo, trivia, picture, cases, facts, cursed, topics, chaos, missions, charges, evidence, sentences, lots, brain, laugh, five, pairs, synonyms } as unknown as Banks;
+export const BANKS = { categories, word, draw, qpair, likely, taboo, trivia, picture: [...picture, ...pictureTmdb], cases, facts, cursed, topics, chaos, missions, charges, evidence, sentences, lots, brain, laugh, five, pairs, synonyms, posters } as unknown as Banks;

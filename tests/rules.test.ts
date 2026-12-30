@@ -72,6 +72,25 @@ describe('privacy of views', () => {
     expect(pic.view(po).me.role).toBe('unknown');
     expect(JSON.stringify(pic.view(po))).not.toContain((pic.s as any).secret.imgA);
   });
+  it('TMDB poster goes only to players who know the word', () => {
+    let sim = new Sim('outsider', 5, { category: 'movies', rounds: 3 });
+    for (let i = 0; i < 20 && !(sim.s as any).secret.poster; i++) sim = new Sim('outsider', 5, { category: 'movies', rounds: 3 }, i + 11);
+    const s = sim.s as any;
+    expect(s.secret.poster).toBeTruthy();
+    const out = s.outsiders[0];
+    const ins = sim.players.find((p) => p !== out)!;
+    expect(sim.view(ins).me.poster).toBe(s.secret.poster);
+    expect(JSON.stringify(sim.view(out))).not.toContain(s.secret.poster);
+  });
+  it('TMDB picture pairs: the outsider gets their own still, never the majority one', () => {
+    let sim = new Sim('outsider-picture', 4, { category: 'cartoons', mode: 'normal' });
+    const s = sim.s as any;
+    expect(s.secret.imgA.startsWith('tmdb:')).toBe(true);
+    const out = s.outsiders[0];
+    expect(sim.view(out).me.image).toBe(s.secret.imgB);
+    expect(JSON.stringify(sim.view(out))).not.toContain(s.secret.imgA);
+    void sim;
+  });
   it('cursed word: own word hidden, others visible', () => {
     const sim = new Sim('cursed-word', 4);
     const v = sim.view('p1');

@@ -45,8 +45,10 @@ export interface Banks {
   five: FiveItem[];
   pairs: PairItem[];
   synonyms: string[][];
+  /** word → TMDB poster path (movie / TV / cartoon words) */
+  posters: Record<string, string>;
 }
-export type Kind = Exclude<keyof Banks, 'categories'>;
+export type Kind = Exclude<keyof Banks, 'categories' | 'posters'>;
 export type ItemOf<K extends Kind> = Banks[K] extends (infer T)[] ? T : never;
 
 export interface TakeOpts {
@@ -58,6 +60,7 @@ export interface ContentSource {
   take<K extends Kind>(kind: K, n: number, opts?: TakeOpts): ItemOf<K>[];
   all<K extends Kind>(kind: K): readonly ItemOf<K>[];
   categoryName(slug: string): string;
+  poster(word: string): string | null;
 }
 
 export function itemKey(kind: Kind, item: unknown): string {
@@ -83,6 +86,7 @@ export function createSource(banks: Banks, rng: () => number, recent: string[]):
   return {
     all: (kind) => banks[kind] as never,
     categoryName: (slug) => names[slug] ?? slug,
+    poster: (word) => banks.posters?.[word] ?? null,
     take(kind, n, opts = {}) {
       let pool = (banks[kind] as unknown[]).filter((it) => {
         if (!filterable(it)) return true;

@@ -84,6 +84,8 @@ export default function Settings() {
           <h3>عن خبصة</h3>
           <p>خبصة 2.0 — لعبة جماعية عربية. كل الرسومات والشخصيات والموسيقى معمولة خصيصاً للعبة.</p>
           <p className="muted">الخطوط: Marhey و Baloo Bhaijaan 2 (رخصة SIL OFL). صور "مين برا الصورة؟" من Wikimedia Commons برخص حرة، والإسناد بيطلع مع كل صورة.</p>
+          <p className="muted">بوسترات ولقطات الأفلام والمسلسلات والكرتون من TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+          <a className="tmdb-badge" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>
           <p className="muted">ما في أي دفع بفلوس حقيقية. مصاري المزاد وهمية.</p>
         </section>
       </div>

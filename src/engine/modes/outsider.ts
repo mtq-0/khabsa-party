@@ -8,6 +8,8 @@ import type { Credit, PictureItem, WordItem } from '../content.ts';
 interface Secret {
   category: string;
   word?: string;
+  /** TMDB poster path, shown only to players who know the word */
+  poster?: string | null;
   alt?: string[];
   imgA?: string;
   imgB?: string;
@@ -26,6 +28,7 @@ export interface OutsiderState extends Base {
   offset: number;
   decoys: Record<string, string[]>;
   catNames: Record<string, string>;
+  posters: Record<string, string>;
   secret: Secret | null;
   outsiders: string[];
   asker: string | null;
@@ -65,7 +68,7 @@ export function createOutsider(variant: 'word' | 'picture'): Mode<OutsiderState>
       const same = [...new Set(s.decoys[w.c] ?? [])].filter((x) => x !== w.w);
       const dec = pickN(same, 11, ctx.rng);
       if (dec.length < 11) dec.push(...pickN([...new Set(Object.values(s.decoys).flat())].filter((x) => x !== w.w && !dec.includes(x)), 11 - dec.length, ctx.rng));
-      s.secret = { category: s.catNames[w.c] ?? w.c, word: w.w, alt: w.alt, answer: w.w, options: shuffle([w.w, ...dec], ctx.rng) };
+      s.secret = { category: s.catNames[w.c] ?? w.c, word: w.w, alt: w.alt, poster: s.posters[w.w] ?? null, answer: w.w, options: shuffle([w.w, ...dec], ctx.rng) };
     } else {
       const p = item as PictureItem;
       const taken = new Set([p.a, p.b]);
@@ -171,6 +174,7 @@ export function createOutsider(variant: 'word' | 'picture'): Mode<OutsiderState>
         offset: 0,
         decoys,
         catNames: Object.fromEntries(items.map((i) => [i.c, input.content.categoryName(i.c)])),
+        posters: variant === 'word' ? Object.fromEntries(items.flatMap((i) => { const p = input.content.poster((i as WordItem).w); return p ? [[(i as WordItem).w, p]] : []; })) : {},
         secret: null,
         outsiders: [],
         asker: null,
@@ -288,7 +292,10 @@ export function createOutsider(variant: 'word' | 'picture'): Mode<OutsiderState>
       if (isPlayer && sec && !s.done) {
         if (variant === 'word') {
           me.role = isOut ? 'outsider' : 'insider';
-          if (!isOut) me.word = sec.word;
+          if (!isOut) {
+            me.word = sec.word;
+            me.poster = sec.poster ?? null;
+          }
           me.category = !isOut || s.cfg.hint ? sec.category : null;
         } else if (s.mode === 'easy') {
           me.role = isOut ? 'outsider' : 'insider';
@@ -325,6 +332,7 @@ export function createOutsider(variant: 'word' | 'picture'): Mode<OutsiderState>
               votes: s.votes,
               counts: tally(s.votes, s.players),
               answer: hide ? null : sec.answer,
+              poster: !hide && variant === 'word' ? (sec.poster ?? null) : null,
               imgA: !hide && variant === 'picture' ? sec.imgA : null,
               imgB: !hide && variant === 'picture' && s.mode !== 'easy' ? sec.imgB : null,
               labelB: !hide && variant === 'picture' && s.mode !== 'easy' ? sec.labelB : null,

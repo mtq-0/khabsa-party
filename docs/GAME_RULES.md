@@ -69,3 +69,13 @@ the presentation, pacing and code are new. Differences are listed per game.
 All free text (answers, lies, captions, clues, chat, names) is length-limited, stripped of control/bidi characters
 and passed through a normalised profanity mask. Secret words are masked in chat while secret. Players can report
 other players or specific captions/lies (stored in D1 `reports`); hosts can kick (room ban) and disable chat.
+
+## TMDB images (added 2026-12-30)
+- مين برا السالفة؟: 338 movie / TV / cartoon words show their poster (Arabic poster when TMDB has one) to the
+  players who know the word only; the outsider never receives it. The poster is shown again at the round reveal.
+- مين برا الصورة؟: 65 new hand-picked look-alike pairs (30 movies, 16 TV, 19 cartoons) using text-free TMDB stills
+  (backdrops without a language tag), reviewed visually. They join the 225 Wikimedia pairs; pick the "أفلام",
+  "مسلسلات وبرامج" or "كرتون" category to get only them.
+- Images load from TMDB's CDN (`image.tmdb.org`, allowed in the CSP). The API key is used only by
+  `scripts/tmdb.mjs` at build time and is not stored in the repo or the Worker. Refresh: `TMDB_KEY=… node scripts/tmdb.mjs && node scripts/tmdb-build.mjs`.
+- Attribution in Settings; non-commercial use. Commercial use needs a TMDB licence.

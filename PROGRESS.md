@@ -14,6 +14,7 @@ Living log. Newest status first. See docs/ for architecture, rules and deploymen
 - Engine kit + 20 server-authoritative modes (8 classic, 10 expansion, 2 originals) in `src/engine/modes`.
 - RoomCore (pure, testable): rooms, host controls, ready, kick+ban, lock, host migration, refresh recovery, offline drop, expiry, dedupe, stale-phase rejection, chat with secret masking, reactions, drawing relay, WebRTC signalling relay, party playlist mode.
 - Auth (guest → registered upgrade, PBKDF2, HttpOnly cookie, CSRF header + origin checks), progression (XP, levels, 20 achievements, titles, stats, history), friends, leaderboards, reports.
+- TMDB: posters for 338 movie/TV/cartoon words + 65 still-image pairs for the picture game (see docs/GAME_RULES.md).
 - Art: logo (HarfBuzz-shaped Marhey outlines restyled), brand mark, 12 characters × 10 expressions, 20 accessories, 20 game covers, Amman rooftop skyline, procedural scenes.
 - Audio: synthesised SFX + 5 maqam-flavoured music loops, separate volumes.
 - Voice: WebRTC mesh over room signalling, mute, per-player volume, device switch, speaking indicators, optional TURN.
