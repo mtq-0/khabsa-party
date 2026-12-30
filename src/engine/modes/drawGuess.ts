@@ -14,6 +14,8 @@ export interface DGState extends Base {
   words: WordItem[];
   wi: number;
   order: string[];
+  /** upcoming drawers, in order */
+  queue: string[];
   ti: number;
   turnNo: number;
   turns: number;
@@ -55,7 +57,7 @@ export function createDrawGuess(): Mode<DGState> {
   function startTurn(s: DGState, ctx: Ctx) {
     s.turnNo += 1;
     s.round = Math.ceil(s.turnNo / Math.max(1, s.order.length));
-    s.drawer = s.order[s.ti % s.order.length];
+    s.drawer = s.queue.shift() ?? s.order[0];
     s.ti += 1;
     s.choices = take(s, 3);
     s.word = null;
@@ -93,6 +95,7 @@ export function createDrawGuess(): Mode<DGState> {
         words,
         wi: 0,
         order,
+        queue: Array.from({ length: Number(st.rounds) }, () => order).flat(),
         ti: 0,
         turnNo: 0,
         turns: order.length * Number(st.rounds),
@@ -158,7 +161,10 @@ export function createDrawGuess(): Mode<DGState> {
     leave(s, pid, ctx) {
       s.players = s.players.filter((x) => x !== pid);
       const wasDrawer = s.drawer === pid;
+      // the turns this player still had are dropped from the schedule
+      s.queue = s.queue.filter((x) => x !== pid);
       s.order = s.order.filter((x) => x !== pid);
+      s.turns = s.turnNo + s.queue.length;
       if (s.done) return;
       if (s.players.length < 2) return finish(s, ctx);
       if (wasDrawer && (s.phase === 'choose' || s.phase === 'draw')) endTurn(s, ctx);

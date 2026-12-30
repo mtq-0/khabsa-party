@@ -264,7 +264,7 @@ await new Promise((r) => evil.on('error', r).on('unexpected-response', (_q, res)
 const nh = await bots[1].act('start');
 check(!nh.ok, 'non-host cannot start');
 
-for (const g of ONLY.length ? ONLY : GAMES) {
+for (const g of ONLY.length ? ONLY.filter((x) => GAMES.includes(x)) : GAMES) {
   const need = { taboo: 4, 'innocent-suspect': 4, court: 4, 'my-people': 4 }[g] ?? 3;
   if (N < need) continue;
   await playGame(bots, g);
@@ -299,6 +299,27 @@ if (!ONLY.length || ONLY.includes('party')) {
   console.log(`  ${st.party?.finished ? '✓' : '✗'} party: ${seen.join(' → ')}; stats: ${(st.party?.stats ?? []).map((x) => x.title).join('، ')}`);
   check(st.code === room.code, 'same room for the whole party');
   await host.act('to-lobby');
+}
+
+// one game at real speed (no host skips): short or skipped-through games earn nothing by design
+{
+  const host = bots[0];
+  await host.act('set-game', { game: 'most-likely' });
+  await host.act('settings', { game: 'most-likely', settings: { rounds: 3, voteSeconds: 20 } });
+  await host.act('start');
+  const t0 = Date.now();
+  let voted = '';
+  while (Date.now() - t0 < 150_000 && host.state.stage !== 'results') {
+    await sleep(500);
+    const g = host.state.game;
+    if (g?.phase === 'vote' && g.key !== voted) {
+      voted = g.key;
+      await sleep(20_000 * 0.6);
+      for (const b of bots) b.act1('g:vote', { target: rnd(b.state.game.players) }, b.state.game.key);
+    }
+  }
+  check(host.state.stage === 'results' && (host.state.results?.xp?.[players[1].me.id] ?? 0) > 0, 'a real-length game gives XP');
+  await sleep(1500);
 }
 
 const hist = await (await fetch(`${BASE}/api/history`, { headers: { Cookie: players[1].cookie } })).json();

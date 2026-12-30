@@ -25,6 +25,7 @@ export function Results({ room }: { room: RoomView }) {
   const host = room.hostId === room.me;
   const party = room.party;
   const m = (id: string) => room.members.find((x) => x.id === id);
+  const name = (id: string) => m(id)?.name ?? r?.names?.[id] ?? 'لاعب طلع';
   const iWon = !!r?.winners.includes(room.me);
   useEffect(() => {
     sfx(party?.finished ? 'win' : iWon ? 'win' : 'reveal');
@@ -51,7 +52,7 @@ export function Results({ room }: { room: RoomView }) {
               <div key={p.playerId} className={`pod pod-${[2, 1, 3][i]} rise d${i + 1}`}>
                 {m(p.playerId) && <Character avatar={m(p.playerId)!.avatar} expr={p.place === 1 ? 'win' : p.place === 2 ? 'laugh' : 'surprised'} size={p.place === 1 ? 130 : 96} />}
                 <b>
-                  <bdi>{m(p.playerId)?.name ?? '...'}</bdi>
+                  <bdi>{name(p.playerId)}</bdi>
                 </b>
                 <div className="pod-block">
                   <span className="ltr">{p.score}</span>
@@ -70,7 +71,7 @@ export function Results({ room }: { room: RoomView }) {
             <div key={t.team} className={`team-card paper ${r.winners.length && t.members.every((x) => r.winners.includes(x)) ? 'win' : ''}`}>
               <b>فريق {t.team === 0 ? 'الشمس' : 'القمر'}</b>
               <span className="ltr big">{t.score}</span>
-              <small>{t.members.map((x) => m(x)?.name).join('، ')}</small>
+              <small>{t.members.map((x) => name(x)).join('، ')}</small>
             </div>
           ))}
         </section>
@@ -83,7 +84,7 @@ export function Results({ room }: { room: RoomView }) {
               {m(a.playerId) && <Character avatar={m(a.playerId)!.avatar} expr="win" size={56} still />}
               <div>
                 <b>
-                  <bdi>{m(a.playerId)?.name}</bdi>
+                  <bdi>{name(a.playerId)}</bdi>
                 </b>
                 <p>
                   <bdi>{a.title}</bdi>
@@ -101,7 +102,7 @@ export function Results({ room }: { room: RoomView }) {
               <span className="place p4">{p.place}</span>
               {m(p.playerId) && <Character avatar={m(p.playerId)!.avatar} expr="lose" size={44} still />}
               <b className="grow">
-                <bdi>{m(p.playerId)?.name ?? '...'}</bdi>
+                <bdi>{name(p.playerId)}</bdi>
               </b>
               <span className="ltr">{p.score}</span>
             </div>
@@ -109,7 +110,8 @@ export function Results({ room }: { room: RoomView }) {
         </section>
       )}
 
-      {myXp != null && (
+      {myXp === 0 && <span className="chip dark">ما في XP هالمرة: اللعبة كانت قصيرة كثير أو لاعب واحد</span>}
+      {myXp != null && myXp > 0 && (
         <div className="xp-gain pop">
           <b>+{myXp} XP</b>
           <span>على حسابك</span>
@@ -124,7 +126,7 @@ export function Results({ room }: { room: RoomView }) {
               <span className={`place p${Math.min(i + 1, 4)}`}>{i + 1}</span>
               {m(id) && <Character avatar={{ ...m(id)!.avatar, hat: party.finished && i === 0 ? 'crown' : m(id)!.avatar.hat }} expr={party.finished && i === 0 ? 'win' : 'idle'} size={44} still />}
               <b className="grow">
-                <bdi>{m(id)?.name ?? '...'}</bdi>
+                <bdi>{name(id)}</bdi>
               </b>
               <span className="chip">
                 <span className="ltr">{pts}</span>
@@ -138,7 +140,7 @@ export function Results({ room }: { room: RoomView }) {
                   {m(st.playerId) && <Character avatar={m(st.playerId)!.avatar} expr={i === 0 ? 'win' : 'laugh'} size={64} still />}
                   <b>{st.title}</b>
                   <span>
-                    <bdi>{m(st.playerId)?.name}</bdi>
+                    <bdi>{name(st.playerId)}</bdi>
                   </span>
                   <small>{st.detail}</small>
                 </div>

@@ -190,7 +190,9 @@ export function createTaboo(): Mode<TabooState> {
     view(s, viewer, now) {
       const myTeam = s.teams[viewer];
       const isExplainer = viewer === s.explainer;
-      const seesCard = s.phase === 'turn' && s.card && (isExplainer || (myTeam != null && myTeam !== s.team) || !s.players.includes(viewer));
+      const inGame = s.players.includes(viewer);
+      // spectators (incl. people who left and came back) only see the card if they are not on the guessing team
+      const seesCard = s.phase === 'turn' && s.card && (isExplainer || (myTeam != null && myTeam !== s.team) || (!inGame && myTeam == null));
       return {
         ...baseView(s, now),
         teams: s.teams,

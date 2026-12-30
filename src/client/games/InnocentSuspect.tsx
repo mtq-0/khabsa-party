@@ -27,7 +27,7 @@ export default function InnocentSuspect(p: GameProps) {
     </div>
   );
   const roleCard = (
-    <SecretCard tone={mine.role === 'suspect' ? 'tomato' : mine.role === 'detective' ? 'night' : 'mint'} autoOpen={g.phase !== 'brief'} onSeen={() => g.phase === 'brief' && send('seen', {}, { quiet: true })}>
+    <SecretCard key={g.phase === 'brief' ? g.key : 'card'} tone={mine.role === 'suspect' ? 'tomato' : mine.role === 'detective' ? 'night' : 'mint'} autoOpen={g.phase !== 'brief'} onSeen={() => g.phase === 'brief' && send('seen', {}, { quiet: true })}>
       <small className="muted">دورك</small>
       <p className="big-word">{ROLE[mine.role]}</p>
       {mine.role === 'suspect' && <p>ما بتعرف تفاصيل القضية! جاوب كأنك شاهد عارف كل إشي.</p>}
@@ -42,7 +42,7 @@ export default function InnocentSuspect(p: GameProps) {
         <div className="g-screen">
           <Head p={p} title="قضية جديدة!" sub={<>المحقق: <Name p={p} id={det} /></>} />
           {roleCard}
-          <Waiting p={p} done={[]} label={`${g.seen}/${g.players.length} قرأوا`} />
+          <p className="muted center-text"><span className="ltr">{g.seen}/{g.players.length}</span> قرأوا بطاقاتهم</p>
         </div>
       );
     case 'pick':

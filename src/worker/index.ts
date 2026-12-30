@@ -33,7 +33,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
 
   // ------------------------------------------------------------- session
   if (path === '/guest' && m === 'POST') {
-    await guard(env, req, 'guest', 10);
+    await guard(env, req, 'guest', 40);
     const b = await body(req);
     const existing = await currentUser(env, req);
     if (existing) return json(await meView(env, existing));
@@ -69,7 +69,8 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
     const b = await body(req);
     const username = validUsername(b.username);
     const u = username ? await env.DB.prepare('SELECT * FROM users WHERE username = ?').bind(username).first<UserRow>() : null;
-    const ok = await verifyPassword(u?.pass ?? 'pbkdf2$1000$AAAAAAAAAAAAAAAAAAAAAA$AAAA', String(b.password ?? ''));
+    // unknown users cost the same time as real ones (no username probing by timing)
+    const ok = await verifyPassword(u?.pass ?? `pbkdf2$${Number(env.PBKDF2_ITERATIONS ?? 100_000)}$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`, String(b.password ?? ''));
     if (!u || !ok) throw new HttpError(401, 'LOGIN', 'اسم المستخدم أو كلمة السر غلط.');
     await endSession(env, req);
     const token = await newSession(env, u.id);
@@ -90,7 +91,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   const me = await requireUser(env, req);
 
   if (path === '/me' && m === 'GET') {
-    env.DB.prepare('UPDATE users SET last_seen = ? WHERE id = ?').bind(Date.now(), me.id).run();
+    await env.DB.prepare('UPDATE users SET last_seen = ? WHERE id = ?').bind(Date.now(), me.id).run();
     return json(await meView(env, me));
   }
   if (path === '/me' && m === 'PUT') {
@@ -182,7 +183,7 @@ async function websocket(req: Request, env: Env, code: string): Promise<Response
   const origin = req.headers.get('Origin');
   if (origin && origin !== new URL(req.url).origin) return new Response('bad origin', { status: 403 });
   if (!isRoomCode(code)) return new Response('bad code', { status: 400 });
-  if (!(await limit(env, clientIp(req), 'ws', 40, 60_000))) return new Response('rate', { status: 429 });
+  if (!(await limit(env, clientIp(req), 'ws', 150, 60_000))) return new Response('rate', { status: 429 });
   const u = await currentUser(env, req);
   if (!u) return new Response('unauthorized', { status: 401 });
   const profile = await roomProfile(env, u);

@@ -83,25 +83,26 @@ export function Timer({ deadline, secs, paused, size = 64, tick = true, color = 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [deadline]);
-  const leftMs = paused != null ? paused : deadline == null ? 0 : Math.max(0, deadline - serverNow());
+  const showPaused = paused != null && deadline == null;
+  const leftMs = showPaused ? paused! : deadline == null ? 0 : Math.max(0, deadline - serverNow());
   const left = Math.ceil(leftMs / 1000);
   const total = (secs ?? 1) * 1000;
   const frac = Math.max(0, Math.min(1, leftMs / total));
   useEffect(() => {
-    if (!tick || paused != null || deadline == null) return;
+    if (!tick || showPaused || deadline == null) return;
     if (left !== last.current && left <= 5 && left > 0) sfx(left % 2 ? 'tick' : 'tock');
     last.current = left;
-  }, [left, tick, paused, deadline]);
+  }, [left, tick, showPaused, deadline]);
   if (deadline == null && paused == null) return null;
   const r = 26;
   const c = 2 * Math.PI * r;
   return (
-    <div className={`timer ${left <= 5 && paused == null ? 'urgent' : ''}`} style={{ ['--size' as string]: `${size}px` }} role="timer" aria-label={`${left} ثانية`}>
+    <div className={`timer ${left <= 5 && !showPaused ? 'urgent' : ''}`} style={{ ['--size' as string]: `${size}px` }} role="timer" aria-label={`${left} ثانية`}>
       <svg viewBox="0 0 64 64">
         <circle cx={32} cy={32} r={29} fill="#F4E9D8" stroke="#1A1423" strokeWidth={4} />
         <circle cx={32} cy={32} r={r} fill="none" stroke={left <= 5 ? 'var(--tomato)' : color} strokeWidth={8} strokeDasharray={c} strokeDashoffset={c * (1 - frac)} strokeLinecap="round" />
       </svg>
-      <span className="num">{paused != null ? '⏸' : left}</span>
+      <span className="num">{showPaused ? '⏸' : left}</span>
     </div>
   );
 }

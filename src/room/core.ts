@@ -149,6 +149,7 @@ export class RoomCore {
   s: RoomState;
   private conns = new Map<string, ConnMeta>();
   private categories: Record<string, { slug: string; name: string }[]>;
+  private engineWake: number | null = null;
   private allCategorySlugs: string[];
 
   constructor(
@@ -234,9 +235,32 @@ export class RoomCore {
       if (!this.s.hostId || !this.s.members[this.s.hostId]) this.s.hostId = p.id;
       if (this.s.hostId === p.id) this.s.hostOfflineSince = null;
     });
-    // late joiners get the shared canvas
+    // late joiners get the shared canvas and the recent chat
     if (this.s.canvas) conn.send({ t: 'sync', k: this.s.canvas.key, strokes: this.s.canvas.strokes });
+    if (this.s.chat.length) conn.send({ t: 'history', lines: this.s.chat.slice(-40) });
     return null;
+  }
+
+  /**
+   * After a restart: members without a live socket are offline now (their close events were lost),
+   * so they can be dropped, a missing host replaced and an empty room expired.
+   */
+  markOrphans() {
+    const now = this.env.now();
+    let changed = false;
+    for (const m of Object.values(this.s.members)) {
+      if (m.offlineSince == null && !this.connected(m.id)) {
+        m.offlineSince = now;
+        m.voice = { on: false, muted: true };
+        changed = true;
+      }
+    }
+    if (this.s.hostId && !this.connected(this.s.hostId) && this.s.hostOfflineSince == null) {
+      this.s.hostOfflineSince = now;
+      changed = true;
+    }
+    if (changed) this.env.persist(this.s);
+    this.reschedule();
   }
 
   /** Re-registers a socket that survived hibernation (no state change). */
@@ -325,8 +349,8 @@ export class RoomCore {
         const g = this.s.game;
         const mode = g ? MODES[g.gameId] : null;
         if (!g || !mode?.blob || typeof msg.id !== 'string') return;
-        const data = mode.blob(g, uid, msg.id.slice(0, 20));
-        if (data != null) meta.conn.send({ t: 'blob', id: msg.id, data });
+        const data = mode.blob(g, uid, msg.id.slice(0, 24));
+        meta.conn.send({ t: 'blob', id: msg.id, data: data ?? null });
         return;
       }
       default:
@@ -579,9 +603,26 @@ export class RoomCore {
     return this.s.order.filter((id) => this.connected(id));
   }
 
-  private startGame(gameId: GameId) {
+  private startGame(gameId: GameId): void {
     const s = this.s;
     const players = this.online().map((id) => ({ id, name: s.members[id].name }));
+    const meta = GAMES[gameId];
+    if (players.length < meta.min || players.length > meta.max) {
+      // somebody left during the countdown (or the party reached a game that does not fit)
+      if (s.party && !s.party.finished) {
+        const next = s.party.games.findIndex((g, i) => i > s.party!.index && GAMES[g].min <= players.length && GAMES[g].max >= players.length);
+        if (next > 0 && players.length >= 2) {
+          this.system(`${meta.name} ما بتزبط بـ ${players.length} لاعبين، رحنا عاللعبة الجاية`);
+          s.party.index = next;
+          return this.startGame(s.party.games[next]);
+        }
+      }
+      s.stage = 'lobby';
+      s.countdownEnd = null;
+      s.party = null;
+      this.system(players.length < meta.min ? `${meta.name} بدها ${meta.min} لاعبين على الأقل.` : `${meta.name} لحد ${meta.max} لاعبين.`);
+      return;
+    }
     const settings = s.party ? partySettings(gameId, s.party.config.length) : (s.settings[gameId] ?? sanitizeSettings(gameId, {}, this.allCategorySlugs));
     const content = createSource(this.env.banks, () => this.env.rng(), s.recent);
     s.game = MODES[gameId].init({ players, settings, content, carry: s.carry }, this.ctx());
@@ -624,7 +665,10 @@ export class RoomCore {
     const n = res.ranking.length;
     const xp: Record<string, number> = {};
     for (const r of res.ranking) xp[r.playerId] = matchXp(r.place, n, res.winners.includes(r.playerId), minutes);
-    s.results = { ...res, stats: undefined, gameId: g.gameId, xp };
+    // progression needs a real match: 2+ players and at least a minute of play (no solo/skip farming)
+    const counts = n >= 2 && minutes >= 1;
+    if (!counts) for (const k of Object.keys(xp)) xp[k] = 0;
+    s.results = { ...res, stats: undefined, gameId: g.gameId, xp, names: g.names };
     if (s.party) this.partyScore(g.gameId, res);
     s.game = null;
     s.canvas = null;
@@ -638,7 +682,7 @@ export class RoomCore {
       players: res.ranking.map((r) => ({ id: r.playerId, guest: s.members[r.playerId]?.guest ?? true, place: r.place, score: r.score, won: res.winners.includes(r.playerId), stats: res.stats?.[r.playerId] ?? {}, xp: xp[r.playerId] })),
       party: s.party?.finished ? { finished: true, winners: this.partyWinners() } : null,
     };
-    this.env.matchEnded(rec);
+    if (counts) this.env.matchEnded(rec);
   }
 
   // ------------------------------------------------------------------ party mode
@@ -787,9 +831,10 @@ export class RoomCore {
       });
     }
     // engine wake-ups (hint reveals) just need a fresh broadcast
-    const g = s.game;
-    const w = g ? MODES[g.gameId].wake?.(g, now - 1) : null;
-    if (w != null && w <= now) changed = true;
+    if (this.engineWake != null && now >= this.engineWake) {
+      this.engineWake = null;
+      changed = true;
+    }
     // party: next game automatically
     if (s.stage === 'results' && s.party && !s.party.finished && s.party.autoNextAt != null && now >= s.party.autoNextAt) apply(() => this.partyNext());
     // host migration
@@ -831,9 +876,11 @@ export class RoomCore {
     if (s.stage === 'countdown' && s.countdownEnd) t.push(s.countdownEnd);
     if (s.game?.deadline != null) t.push(s.game.deadline);
     const w = s.game ? MODES[s.game.gameId].wake?.(s.game, now) : null;
+    this.engineWake = w ?? null;
     if (w != null) t.push(w);
     if (s.party?.autoNextAt && s.stage === 'results') t.push(s.party.autoNextAt);
-    if (s.hostId && s.hostOfflineSince != null) t.push(s.hostOfflineSince + HOST_GRACE_MS);
+    // host migration can only happen when somebody is online to take over
+    if (s.hostId && s.hostOfflineSince != null && this.online().length) t.push(s.hostOfflineSince + HOST_GRACE_MS);
     for (const m of Object.values(s.members)) {
       if (m.offlineSince == null) continue;
       if (s.game?.players.includes(m.id)) t.push(m.offlineSince + GAME_DROP_MS);
@@ -897,6 +944,7 @@ export class RoomCore {
       serverNow: now,
       chatOn: s.chatOn,
       locked: s.locked,
+      match: s.matchSeq,
     };
   }
 

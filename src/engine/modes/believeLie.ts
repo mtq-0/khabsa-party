@@ -46,7 +46,8 @@ export function createBelieveLie(): Mode<LieState> {
     }
     const opts = [...groups.values()];
     // keep the board interesting with few players: top up with house lies
-    for (const h of pickN(HOUSE_LIES, Math.max(0, 3 - opts.length), ctx.rng)) opts.push({ id: `o${++n}`, text: h, authors: [], truth: false });
+    const houses = HOUSE_LIES.filter((h) => matchGuess(h, [f.a, ...(f.alt ?? [])]) === 'miss' && !groups.has(answerKey(h)));
+    for (const h of pickN(houses, Math.max(0, 3 - opts.length), ctx.rng)) opts.push({ id: `o${++n}`, text: h, authors: [], truth: false });
     opts.push({ id: `o${++n}`, text: f.a, authors: [], truth: true });
     s.options = shuffle(opts, ctx.rng).map((o, i) => ({ ...o, id: `o${i + 1}` }));
     phase(s, 'pick', ctx, s.cfg.pick);

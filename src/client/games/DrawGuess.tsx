@@ -5,7 +5,7 @@ import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { Btn } from '../ui/kit.tsx';
 import { DrawCanvas, Tools, useSharedCanvas } from './Canvas.tsx';
-import { Banner, Head, Name, Points, TextInput } from './common.tsx';
+import { Banner, Head, Name, Points, TextInput , nm } from './common.tsx';
 
 export default function DrawGuess(p: GameProps) {
   const { g, send } = p;
@@ -48,7 +48,7 @@ export default function DrawGuess(p: GameProps) {
   const drawing = g.phase === 'draw';
   return (
     <div className="g-screen draw-screen">
-      <Head p={p} title={mine.drawer && drawing ? <>ارسم: {g.word}</> : g.word ? <>الكلمة: {g.word}</> : <span className="ltr mask">{g.mask}</span>} sub={drawing ? <>الرسّام: <Name p={p} id={g.drawer} /></> : undefined} />
+      <Head p={p} title={mine.drawer && drawing ? <>ارسم: {g.word}</> : g.word ? <>الكلمة: {g.word}</> : <span className="mask" dir="rtl">{[...(g.mask as string)].map((ch, i) => <i key={i} className={ch === '_' ? 'slot' : ch === ' ' ? 'gap' : 'slot on'}>{ch === '_' ? '' : ch}</i>)}</span>} sub={drawing ? <>الرسّام: <Name p={p} id={g.drawer} /></> : undefined} />
       <div className="canvas-wrap">
         <DrawCanvas strokes={drawing ? cv.strokes : kept} canDraw={drawing && mine.drawer} color={color} size={size} onChunk={cv.onChunk} />
       </div>
@@ -57,7 +57,7 @@ export default function DrawGuess(p: GameProps) {
       <div className="feed">
         {feed.slice(-6).map((f) => (
           <span key={f.id} className={`chip ${f.kind === 'correct' ? 'mint' : f.kind === 'close' ? 'saffron' : f.kind === 'sys' ? 'dark' : ''}`}>
-            {f.kind !== 'sys' && <bdi>{p.m(f.pid)?.name}: </bdi>}
+            {f.kind !== 'sys' && <bdi>{nm(p, f.pid)}: </bdi>}
             <bdi>{f.text}</bdi>
           </span>
         ))}

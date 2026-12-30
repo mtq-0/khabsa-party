@@ -4,7 +4,7 @@ import { Character } from '../art/Character.tsx';
 import { LaughScene } from '../art/Scene.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { Report } from '../room/RoomBar.tsx';
-import { Head, NextBtn, Points, TextInput, Waiting } from './common.tsx';
+import { Head, NextBtn, Points, TextInput, Waiting , nm } from './common.tsx';
 
 interface Cap { id: string; text: string; mine: boolean; by?: string; votes?: number }
 
@@ -46,7 +46,7 @@ export default function MakeLaugh(p: GameProps) {
             {res && (
               <div className="row">
                 {c.by && p.m(c.by) && <Character avatar={p.m(c.by)!.avatar} size={36} still expr={c.votes === max ? 'laugh' : 'idle'} />}
-                <bdi>{p.m(c.by!)?.name}</bdi>
+                <bdi>{nm(p, c.by)}</bdi>
                 <span className="chip">{c.votes} صوت</span>
                 {!c.mine && (
                   <button className="report-link" onClick={() => setReport(c)}>

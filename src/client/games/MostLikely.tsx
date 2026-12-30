@@ -1,7 +1,7 @@
 /** مين غالباً؟ */
 import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
-import { Head, Name, NextBtn, PickPlayer, Waiting } from './common.tsx';
+import { Head, Name, NextBtn, PickPlayer, Waiting , nm } from './common.tsx';
 
 export default function MostLikely(p: GameProps) {
   const { g, send } = p;
@@ -38,7 +38,7 @@ export default function MostLikely(p: GameProps) {
                     <small className="muted">
                       {Object.entries(rv.votes)
                         .filter(([, t]) => t === id)
-                        .map(([v]) => p.m(v)?.name)
+                        .map(([v]) => nm(p, v))
                         .join('، ')}
                     </small>
                   )}
@@ -47,7 +47,7 @@ export default function MostLikely(p: GameProps) {
           </div>
           {rv.winners.length > 0 && (
             <p className="title-award pop">
-              اللقب لـ {rv.winners.map((w) => p.m(w)?.name).join(' و ')}!
+              اللقب لـ {rv.winners.map((w) => nm(p, w)).join(' و ')}!
             </p>
           )}
           <NextBtn p={p} label="السؤال الجاي" />

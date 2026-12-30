@@ -54,6 +54,7 @@ export class RoomDO extends DurableObject<Env> {
       const a = ws.deserializeAttachment() as Attachment | null;
       if (a) this.core.attach(this.conn(ws, a));
     }
+    this.core.markOrphans();
   }
 
   private conn(ws: WebSocket, a: Attachment): Conn {
@@ -102,10 +103,11 @@ export class RoomDO extends DurableObject<Env> {
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
       this.ctx.waitUntil(this.flush());
-    }, 250);
+    }, 1500);
   }
 
   private savedBlobs = new Set<string>();
+  private blobMatch = -1;
 
   private async flush() {
     if (!this.dirty || !this.core) return;
@@ -113,6 +115,12 @@ export class RoomDO extends DurableObject<Env> {
     const s = this.core.s;
     const g = s.game as (RoomState['game'] & { blobs?: Record<string, unknown> }) | null;
     const writes: Record<string, unknown> = {};
+    if (this.blobMatch !== s.matchSeq) {
+      // a new game: drawings of the previous one are not needed any more
+      if (this.savedBlobs.size) await this.ctx.storage.delete([...this.savedBlobs].map((id) => `blob:${id}`));
+      this.savedBlobs.clear();
+      this.blobMatch = s.matchSeq;
+    }
     let json: string;
     if (g?.blobs) {
       for (const [id, data] of Object.entries(g.blobs)) {

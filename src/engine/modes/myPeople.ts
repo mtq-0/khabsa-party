@@ -46,10 +46,8 @@ export function createMyPeople(): Mode<PeopleState> {
     s.pts = {};
     phase(s, 'reveal', ctx, REVEAL);
   }
-  const totalClues = (s: PeopleState) => s.players.length * s.cfg.laps;
   function nextClue(s: PeopleState, ctx: Ctx) {
-    const given = Object.values(s.given).reduce((a, b) => a + b, 0);
-    if (given >= totalClues(s) || s.players.every((p) => (s.given[p] ?? 0) >= s.cfg.laps)) return phase(s, 'pick', ctx, PICK);
+    if (s.players.every((p) => (s.given[p] ?? 0) >= s.cfg.laps)) return phase(s, 'pick', ctx, PICK);
     s.turn = nextTurnHolder(s.players.filter((p) => (s.given[p] ?? 0) < s.cfg.laps), s.given, s.turn, ctx.rng);
     phase(s, 'clue', ctx, s.cfg.secs);
   }

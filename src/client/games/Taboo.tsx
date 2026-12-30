@@ -4,7 +4,7 @@ import { sfx } from '../audio/audio.ts';
 import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { Btn } from '../ui/kit.tsx';
-import { Banner, Head, Name, TextInput } from './common.tsx';
+import { Banner, Head, Name, TextInput , nm } from './common.tsx';
 
 const TEAM = ['فريق الشمس', 'فريق القمر'];
 
@@ -94,7 +94,7 @@ export default function Taboo(p: GameProps) {
         <div className="feed">
           {feed.slice(-5).map((f) => (
             <span key={f.id} className={`chip ${f.ok ? 'mint' : ''}`}>
-              <bdi>{p.m(f.pid)?.name}</bdi>: <bdi>{f.text}</bdi>
+              <bdi>{nm(p, f.pid)}</bdi>: <bdi>{f.text}</bdi>
             </span>
           ))}
         </div>

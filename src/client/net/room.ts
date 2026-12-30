@@ -37,6 +37,10 @@ let pingTimer: ReturnType<typeof setInterval> | null = null;
 let offset = 0;
 const pending = new Map<string, { resolve: (v: void) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout>; msg: ClientMsg; retried: boolean }>();
 const blobCache = new Map<string, unknown>();
+/** the last shared-canvas snapshot per key (it can arrive before the game screen has mounted) */
+export const lastSync = new Map<string, Stroke[]>();
+let lastMsg = 0;
+let watchdog: ReturnType<typeof setInterval> | null = null;
 
 /** milliseconds to add to Date.now() to get server time */
 export const serverNow = () => Date.now() + offset;
@@ -60,6 +64,7 @@ export async function joinRoom(c: string) {
   roomState.set(null);
   chatLines.set([]);
   blobCache.clear();
+  lastSync.clear();
   localStorage.setItem('khabsa:room', c);
   open();
 }
@@ -74,13 +79,22 @@ function open() {
   sock.onopen = () => {
     opened = true;
     attempt = 0;
+    // a restarted server may have an older version number: take whatever it sends first
+    version = -1;
+    lastMsg = Date.now();
     netStatus.set('open');
+    // a socket that silently died (phone asleep, network switch) is closed so we reconnect
+    watchdog && clearInterval(watchdog);
+    watchdog = setInterval(() => {
+      if (sock.readyState === 1 && Date.now() - lastMsg > 40_000) sock.close(4001, 'stale');
+    }, 5000);
     pingTimer && clearInterval(pingTimer);
     pingTimer = setInterval(() => sock.readyState === 1 && sock.send('{"t":"ping"}'), 25_000);
     // actions sent while offline are retried with the same id (the server dedupes)
     for (const p of pending.values()) sock.send(JSON.stringify(p.msg));
   };
   sock.onmessage = (e) => {
+    lastMsg = Date.now();
     let m: ServerMsg;
     try {
       m = JSON.parse(e.data);
@@ -92,6 +106,7 @@ function open() {
   sock.onclose = async (e) => {
     if (ws !== sock) return;
     pingTimer && clearInterval(pingTimer);
+    watchdog && clearInterval(watchdog);
     ws = null;
     if (e.code === 4003) return end('kicked');
     if (e.code === 4000) return end('replaced');
@@ -151,13 +166,17 @@ function handle(m: ServerMsg) {
     case 'draw':
       return emit('draw', m);
     case 'sync':
+      lastSync.set(m.k, m.strokes);
       return emit('sync', m);
+    case 'history':
+      chatLines.set(m.lines);
+      return;
     case 'rtc':
       return emit('rtc', m);
     case 'react':
       return emit('react', m);
     case 'blob':
-      blobCache.set(m.id, m.data);
+      if (m.data != null) blobCache.set(m.id, m.data);
       return emit('blob', m);
     case 'bye':
       if (m.reason === 'kicked') end('kicked');
@@ -205,16 +224,26 @@ export const sendDraw = (k: string, s?: Stroke, op?: 'undo' | 'clear') => send({
 export const sendRtc = (to: string, d: unknown) => send({ t: 'rtc', to, d });
 export const sendVoice = (on: boolean, muted: boolean) => send({ t: 'voice', on, muted });
 
-export function getBlob<T>(id: string): Promise<T> {
+/** Fetches a drawing by id; retries while offline; resolves null if not allowed / gone. */
+export function getBlob<T>(id: string): Promise<T | null> {
   if (blobCache.has(id)) return Promise.resolve(blobCache.get(id) as T);
-  send({ t: 'blob', id });
   return new Promise((resolve) => {
+    let tries = 0;
     const off = on('blob', (m) => {
-      if (m.id === id) {
-        off();
-        resolve(m.data as T);
-      }
+      if (m.id !== id) return;
+      off();
+      clearInterval(t);
+      resolve((m.data as T) ?? null);
     });
+    const ask = () => {
+      if (++tries > 15) {
+        off();
+        clearInterval(t);
+        resolve(null);
+      } else send({ t: 'blob', id });
+    };
+    const t = setInterval(ask, 2000);
+    ask();
   });
 }
 
@@ -253,6 +282,12 @@ export function detach() {
 // reconnect immediately when the tab comes back or the network returns
 window.addEventListener('online', () => code && !ws && (attempt = 0, retryTimer && clearTimeout(retryTimer), open()));
 document.addEventListener('visibilitychange', () => {
+  // back from the background: make sure the socket is really alive
+  if (!document.hidden && ws && ws.readyState === 1) {
+    const before = lastMsg;
+    ws.send('{"t":"ping"}');
+    setTimeout(() => ws && lastMsg === before && ws.close(4001, 'stale'), 5000);
+  }
   if (!document.hidden && code && !ws && ['reconnecting'].includes(netStatus.get())) {
     retryTimer && clearTimeout(retryTimer);
     open();

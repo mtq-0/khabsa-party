@@ -54,7 +54,7 @@ export function createDrawingChaos(): Mode<ChaosState> {
         // nothing written: for the first step use a ready prompt, later keep the chain going with "؟؟؟"
         chain.push({ by, kind: 'text', text: s.step === 0 ? s.prompts[c % s.prompts.length] : prev?.kind === 'text' ? prev.text : '؟؟؟', missing: true });
       } else {
-        const id = `b${++s.bseq}`;
+        const id = `b${s.round}x${++s.bseq}`;
         s.blobs[id] = [];
         chain.push({ by, kind: 'draw', blob: id, missing: true });
       }
@@ -142,9 +142,9 @@ export function createDrawingChaos(): Mode<ChaosState> {
           const c = myChain(s, pid);
           if (s.chains[c].length > s.step) throw new GameError('INVALID', 'سلّمت خلص.');
           const strokes = parseDrawing(obj(p).strokes, 300, 12000);
-          const id = `b${++s.bseq}`;
+          const id = `b${s.round}x${++s.bseq}`;
           s.blobs[id] = strokes;
-          s.chains[c].push({ by: pid, kind: 'draw', blob: id });
+          s.chains[c].push({ by: pid, kind: 'draw', blob: id, ...(strokes.length ? {} : { missing: true }) });
           if (allIn(s)) endStep(s, ctx);
           return;
         }

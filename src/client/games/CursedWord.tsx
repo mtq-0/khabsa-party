@@ -28,7 +28,7 @@ export default function CursedWord(p: GameProps) {
         const dead = (lives[id] ?? 0) <= 0;
         return (
           <div key={id} className={`cursed-slot ${dead ? 'dead' : ''} ${id === me ? 'me' : ''}`}>
-            <div className="cursed-word">{id === me ? '؟؟؟' : words[id]}</div>
+            <div className="cursed-word">{words[id] ?? '؟؟؟'}</div>
             <Character avatar={m.avatar} size={70} expr={dead ? 'lose' : report?.target === id ? 'exposed' : 'idle'} still={dead} />
             <b>
               <bdi>{m.name}</bdi>

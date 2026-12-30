@@ -109,7 +109,7 @@ export default function Auction(p: GameProps) {
               <span className="ltr">+{inc}</span>
             </Btn>
           ))}
-          <Btn kind="lemon" disabled={high?.pid === me || myCash <= base} onClick={() => send('bid', { amount: myCash })}>
+          <Btn kind="lemon" disabled={high?.pid === me || myCash <= base || myCash < g.minBid} onClick={() => send('bid', { amount: myCash })}>
             كل مصاريّ!
           </Btn>
         </div>

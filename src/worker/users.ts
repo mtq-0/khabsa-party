@@ -56,12 +56,12 @@ export async function meView(env: Env, u: UserRow) {
  */
 export async function recordMatch(env: Env, rec: MatchRecord): Promise<void> {
   const db = env.DB;
-  const ins = await db.prepare('INSERT OR IGNORE INTO matches (id, game, room, started_at, ended_at, players) VALUES (?, ?, ?, ?, ?, ?)').bind(rec.matchId, rec.gameId, rec.code, rec.startedAt, rec.endedAt, rec.players.length).run();
-  if (!ins.meta.changes) return; // already recorded
+  // already recorded? (the match row is written in the same transaction as everything else)
+  if (await db.prepare('SELECT 1 FROM matches WHERE id = ?').bind(rec.matchId).first()) return;
   const ids = rec.players.map((p) => p.id);
   const existing = await db.prepare(`SELECT id FROM users WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all<{ id: string }>();
   const known = new Set(existing.results.map((r) => r.id));
-  const stmts: D1PreparedStatement[] = [];
+  const stmts: D1PreparedStatement[] = [db.prepare('INSERT OR IGNORE INTO matches (id, game, room, started_at, ended_at, players) VALUES (?, ?, ?, ?, ?, ?)').bind(rec.matchId, rec.gameId, rec.code, rec.startedAt, rec.endedAt, rec.players.length)];
   const now = rec.endedAt;
   for (const p of rec.players) {
     if (!known.has(p.id)) continue;
@@ -79,7 +79,8 @@ export async function recordMatch(env: Env, rec: MatchRecord): Promise<void> {
       stmts.push(db.prepare('INSERT INTO mates (user_id, mate_id, games, last_at) VALUES (?, ?, 1, ?) ON CONFLICT (user_id, mate_id) DO UPDATE SET games = games + 1, last_at = excluded.last_at').bind(p.id, q.id, now));
     }
   }
-  if (stmts.length) await db.batch(stmts);
+  // one batch = one transaction: either the whole match is recorded or nothing (a retry can then redo it)
+  await db.batch(stmts);
   // derived stats + achievements
   for (const p of rec.players) {
     if (!known.has(p.id)) continue;

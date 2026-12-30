@@ -10,7 +10,7 @@ export default function MyPeople(p: GameProps) {
   const rv = g.reveal as null | { team: Record<string, number>; words: [string, string]; picks: Record<string, string>; guesses: Record<string, string>; pts: Record<string, number> };
   const byPlayer = (id: string) => clues.filter((c) => c.pid === id).map((c) => c.text);
   const card = (
-    <SecretCard tone="night" autoOpen={g.phase !== 'reveal'} onSeen={() => g.phase === 'reveal' && send('seen', {}, { quiet: true })}>
+    <SecretCard key={g.phase === 'reveal' ? g.key : 'card'} tone="night" autoOpen={g.phase !== 'reveal'} onSeen={() => g.phase === 'reveal' && send('seen', {}, { quiet: true })}>
       <small className="muted">كلمة فريقك</small>
       <p className="big-word">{mine.word}</p>
       <small>في فريق ثاني إله كلمة قريبة. مين معك؟</small>
@@ -39,7 +39,7 @@ export default function MyPeople(p: GameProps) {
       <div className="g-screen">
         <Head p={p} title="شوف كلمتك" />
         {card}
-        <Waiting p={p} done={[]} label={`${g.seen}/${g.players.length} شافوا`} />
+        <p className="muted center-text"><span className="ltr">{g.seen}/{g.players.length}</span> شافوا بطاقاتهم</p>
       </div>
     );
   if (g.phase === 'clue')

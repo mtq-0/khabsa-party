@@ -5,6 +5,7 @@ import { Icon } from '../art/Icons.tsx';
 import type { Expression } from '../../shared/characters.ts';
 import { REACTIONS, type RoomView } from '../../shared/protocol.ts';
 import { api } from '../lib/api.ts';
+import { prefs } from '../lib/prefs.ts';
 import { go } from '../lib/router.ts';
 import { useStore } from '../lib/store.ts';
 import { toast } from '../lib/toast.ts';
@@ -60,7 +61,7 @@ function Chat({ room, open, onClose }: { room: RoomView; open: boolean; onClose:
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [lines.length, open]);
-  const name = (id: string) => room.members.find((m) => m.id === id)?.name ?? '';
+  const name = (id: string) => room.members.find((m) => m.id === id)?.name ?? 'لاعب طلع';
   return (
     <Sheet open={open} onClose={onClose} className="chat-sheet" label="الدردشة">
       <h2>الدردشة</h2>
@@ -104,7 +105,9 @@ function Chat({ room, open, onClose }: { room: RoomView; open: boolean; onClose:
 }
 
 function VoicePanel({ room, open, onClose }: { room: RoomView; open: boolean; onClose: () => void }) {
+  const [joining, setJoining] = useState(false);
   const v = useStore(voice);
+  const micId = useStore(prefs, (p) => p.micDevice);
   const others = room.members.filter((m) => m.id !== room.me);
   return (
     <Sheet open={open} onClose={onClose} label="الصوت">
@@ -112,7 +115,7 @@ function VoicePanel({ room, open, onClose }: { room: RoomView; open: boolean; on
       {!v.joined ? (
         <>
           <p className="muted">احكوا مع بعض وإنتوا بتلعبوا. أغلب الألعاب أحلى بالصوت.</p>
-          <Btn kind="mint" size="lg" className="block" icon="headset" onClick={() => joinVoice()}>
+          <Btn kind="mint" size="lg" className="block" icon="headset" disabled={joining} onClick={() => { setJoining(true); joinVoice().finally(() => setJoining(false)); }}>
             ادخل عالصوت
           </Btn>
         </>
@@ -133,7 +136,7 @@ function VoicePanel({ room, open, onClose }: { room: RoomView; open: boolean; on
           )}
           {v.mic === 'denied' && <p className="muted">بتقدر تسمع الشلة حتى لو المايك ممنوع.</p>}
           {v.devices.length > 1 && (
-            <select className="field" onChange={(e) => switchMic(e.target.value)} aria-label="اختار المايك">
+            <select className="field" value={micId ?? ''} onChange={(e) => switchMic(e.target.value)} aria-label="اختار المايك">
               {v.devices.map((d) => (
                 <option key={d.deviceId} value={d.deviceId}>
                   {d.label || 'مايك'}

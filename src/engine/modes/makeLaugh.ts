@@ -45,7 +45,9 @@ export function createMakeLaugh(): Mode<LaughState> {
       addScore(s, pid, n, s.pts);
       stat(s, pid, 'laughVotes', n);
       // everyone else voted for you
-      if (voters >= 2 && n === s.players.filter((p) => p !== pid).length) addScore(s, pid, 3, s.pts);
+      // every other voter chose you
+      const otherVoters = Object.keys(s.votes).filter((v) => v !== pid).length;
+      if (otherVoters >= 2 && n === otherVoters) addScore(s, pid, 3, s.pts);
     }
     const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
     if (top) s.best.push({ pid: top[0], text: s.captions[top[0]], votes: top[1], prompt: s.items[s.round - 1].t });

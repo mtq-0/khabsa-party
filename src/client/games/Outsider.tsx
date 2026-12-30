@@ -38,7 +38,7 @@ function MyCard({ p, compact }: { p: GameProps; compact?: boolean }) {
   const pic = g.variant === 'picture';
   const isOut = me.role === 'outsider';
   return (
-    <SecretCard tone={isOut ? 'tomato' : 'mint'} autoOpen={compact} onSeen={() => g.phase === 'reveal' && p.send('seen', {}, { quiet: true })}>
+    <SecretCard key={g.phase === 'reveal' ? g.key : 'card'} tone={isOut ? 'tomato' : 'mint'} autoOpen={compact} onSeen={() => g.phase === 'reveal' && p.send('seen', {}, { quiet: true })}>
       {pic ? (
         <>
           {me.image ? <Photo k={me.image} /> : <p className="big-word">إنت برا الصورة!</p>}
@@ -77,7 +77,7 @@ export default function Outsider(p: GameProps) {
         <div className="g-screen">
           <Head p={p} title="شوف بطاقتك" sub="خبّي الشاشة عن اللي جنبك" />
           <MyCard p={p} />
-          <Waiting p={p} done={[]} label={`${g.seen}/${g.players.length} شافوا`} />
+          <p className="muted center-text"><span className="ltr">{g.seen}/{g.players.length}</span> شافوا بطاقاتهم</p>
         </div>
       );
     case 'turns': {
@@ -150,11 +150,11 @@ export default function Outsider(p: GameProps) {
       );
     case 'verdict': {
       const o = rv!.outsiders[0];
-      const caught = rv!.caught.includes(o);
+      const caught = rv!.outsiders.length > 1 ? rv!.caught.length > 0 : rv!.caught.includes(o);
       return (
         <div className="g-screen">
           <Head p={p} />
-          <Verdict p={p} who={o} good={caught} stamp={caught ? 'انمسك!' : 'هرب!'} line={rv!.outsiders.length > 1 ? `اللي برا: ${rv!.outsiders.map((x) => nm(p, x)).join(' و ')}` : <>{nm(p, o)} كان برا {pic ? 'الصورة' : 'السالفة'}!</>} />
+          <Verdict p={p} who={o} good={caught} stamp={caught ? 'انمسك!' : 'هرب!'} line={rv!.outsiders.length > 1 ? rv!.outsiders.map((x) => `${nm(p, x)} ${rv!.caught.includes(x) ? 'انمسك' : 'هرب'}`).join(' · ') : <>{nm(p, o)} كان برا {pic ? 'الصورة' : 'السالفة'}!</>} />
         </div>
       );
     }

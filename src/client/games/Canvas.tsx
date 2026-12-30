@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BRUSH_SIZES, DRAW_COLORS, type Stroke } from '../../shared/protocol.ts';
 import { Icon } from '../art/Icons.tsx';
-import { on, sendDraw } from '../net/room.ts';
+import { lastSync, on, sendDraw } from '../net/room.ts';
 
 const RATIO = 0.75;
 
@@ -57,6 +57,8 @@ export function DrawCanvas({ strokes, canDraw, color, size, maxPoints = 2000, on
   const group = useRef(Math.floor(Math.random() * 1e5));
   const flushT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dims, setDims] = useState({ w: 0, h: 0 });
+  const canDrawRef = useRef(canDraw);
+  canDrawRef.current = canDraw;
 
   // size to container, DPR aware
   useEffect(() => {
@@ -124,6 +126,12 @@ export function DrawCanvas({ strokes, canDraw, color, size, maxPoints = 2000, on
   const up = () => {
     const s = cur.current;
     if (!s) return;
+    if (!canDrawRef.current) {
+      // the turn ended while the line was being drawn: it would be rejected anyway
+      cur.current = null;
+      redraw();
+      return;
+    }
     if (flushT.current) clearTimeout(flushT.current);
     flushT.current = null;
     if (onChunk) {
@@ -172,9 +180,9 @@ export function Tools({ color, size, setColor, setSize, onUndo, onClear, colors 
 
 /** Shared live canvas (draw & guess): strokes come from the room; the drawer streams chunks. */
 export function useSharedCanvas(key: string, live = false) {
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [strokes, setStrokes] = useState<Stroke[]>(() => lastSync.get(key) ?? []);
   useEffect(() => {
-    setStrokes([]);
+    setStrokes(lastSync.get(key) ?? []);
     const offs = [
       on('sync', (m) => m.k === key && setStrokes(m.strokes)),
       on('draw', (m) => {

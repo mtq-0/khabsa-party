@@ -72,6 +72,7 @@ export function createCursedWord(): Mode<CursedState> {
     s.seq += 1;
     s.key = `${s.round}.talk.${s.seq}`;
     resumeTimer(s, ctx);
+    s.secs = s.cfg.secs;
     const alive = s.players.filter((p) => s.lives[p] > 0);
     if (alive.length <= 1) endRound(s, ctx);
   }
@@ -147,9 +148,18 @@ export function createCursedWord(): Mode<CursedState> {
       if (s.done) return;
       if (s.players.length < 2) return finish(s, ctx);
       if (s.phase === 'confirm' && s.report && (s.report.by === pid || s.report.target === pid)) {
-        s.report.votes = {};
-        resolve(s, ctx);
+        // the report is void: nobody gains or loses anything
+        s.report = null;
+        s.phase = 'talk';
+        s.seq += 1;
+        s.key = `${s.round}.talk.${s.seq}`;
+        resumeTimer(s, ctx);
+        s.secs = s.cfg.secs;
       } else if (s.phase === 'confirm' && s.report && voters(s, s.report).every((x) => x in s.report!.votes)) resolve(s, ctx);
+    },
+    secrets(s) {
+      // a cursed word typed in chat would tell its owner
+      return s.phase === 'roundEnd' || s.done ? [] : Object.values(s.words);
     },
     view(s, viewer, now) {
       const end = s.phase === 'roundEnd' || s.done;
@@ -165,6 +175,7 @@ export function createCursedWord(): Mode<CursedState> {
         log: s.log.slice(-8).map((l) => ({ ...l, word: l.target === viewer && !end && l.ok === false ? null : l.word })),
         me: { isPlayer: s.players.includes(viewer), vote: r?.votes[viewer] ?? null },
         pts: s.pts,
+        talkLeft: s.phase === 'confirm' ? (s.paused?.left ?? null) : null,
       };
     },
   };

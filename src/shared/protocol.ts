@@ -43,7 +43,8 @@ export type ServerMsg =
   | { t: 'speaking'; from: string; on: boolean }
   | { t: 'bye'; reason: 'kicked' | 'closed' | 'replaced' }
   | { t: 'pong'; now: number }
-  | { t: 'blob'; id: string; data: unknown };
+  | { t: 'blob'; id: string; data: unknown }
+  | { t: 'history'; lines: ChatLine[] };
 
 export interface ChatLine {
   id: number;
@@ -111,11 +112,13 @@ export interface RoomView {
   party: PartyView | null;
   /** personalised projection of the running game (engine view) */
   game: Record<string, unknown> | null;
-  results: (FinalResults & { gameId: GameId; xp?: Record<string, number> }) | null;
+  results: (FinalResults & { gameId: GameId; xp?: Record<string, number>; names?: Record<string, string> }) | null;
   categories: Record<string, { slug: string; name: string }[]>;
   serverNow: number;
   chatOn: boolean;
   locked: boolean;
+  /** increments with every game started in this room */
+  match: number;
 }
 
 export const REACTIONS = ['laugh', 'suspicious', 'surprised', 'think', 'win', 'confused'] as const;

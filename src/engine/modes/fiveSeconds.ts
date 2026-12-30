@@ -73,6 +73,7 @@ export function createFiveSeconds(): Mode<FiveState> {
       if (type === 'done') {
         need(s, 'answer');
         if (pid !== s.hot) throw new GameError('FORBIDDEN');
+        if (judgesOf(s).length && judgesOf(s).every((x) => x in s.judges)) return close(s, ctx);
         return phase(s, 'judge', ctx, JUDGE);
       }
       if (type === 'judge') {

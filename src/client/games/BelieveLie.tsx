@@ -4,7 +4,7 @@ import { sfx } from '../audio/audio.ts';
 import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { Report } from '../room/RoomBar.tsx';
-import { Banner, Head, NextBtn, Points, TextInput, Waiting } from './common.tsx';
+import { Banner, Head, NextBtn, Points, TextInput, Waiting , nm } from './common.tsx';
 
 interface Opt { id: string; text: string; mine: boolean; truth?: boolean; authors?: string[]; pickers?: string[] }
 
@@ -42,7 +42,7 @@ export default function BelieveLie(p: GameProps) {
               </button>
               {rv && (
                 <div className="lie-meta">
-                  {o.truth ? <b className="stamp">الحقيقة!</b> : o.authors?.length ? <span>كذبة {o.authors.map((a) => p.m(a)?.name).join(' و ')}</span> : <span>كذبة خبصة</span>}
+                  {o.truth ? <b className="stamp">الحقيقة!</b> : o.authors?.length ? <span>كذبة {o.authors.map((a) => nm(p, a)).join(' و ')}</span> : <span>كذبة خبصة</span>}
                   <div className="lie-pickers">
                     {o.pickers?.map((x) => (p.m(x) ? <Character key={x} avatar={p.m(x)!.avatar} size={30} still expr={o.truth ? 'win' : 'exposed'} /> : null))}
                   </div>

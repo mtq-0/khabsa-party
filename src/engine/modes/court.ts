@@ -140,7 +140,8 @@ export function createCourt(): Mode<CourtState> {
     leave(s, pid, ctx) {
       s.players = s.players.filter((x) => x !== pid);
       if (s.done) return;
-      if (s.players.length < 3) return finish(s, ctx);
+      // a court needs a defendant, two lawyers and at least one juror
+      if (s.players.length < 4) return finish(s, ctx);
       if ([s.defendant, s.prosecutor, s.lawyer].includes(pid) && s.phase !== 'verdict') {
         s.round -= 1;
         return start(s, ctx);

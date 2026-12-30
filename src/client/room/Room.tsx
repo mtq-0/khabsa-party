@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { music, sfx, type Track } from '../audio/audio.ts';
 import { Character } from '../art/Character.tsx';
 import { Skyline } from '../art/Skyline.tsx';
@@ -63,6 +63,33 @@ function musicFor(room: RoomView | null): Track {
   return fam === 'deception' ? 'suspense' : fam === 'brains' || fam === 'strategy' ? 'think' : room.party ? 'party' : 'lobby';
 }
 
+/** A screen bug must never blank the whole room: show a recovery card instead. */
+class Boundary extends Component<{ children: ReactNode; resetKey: string }, { err: boolean; key: string }> {
+  state = { err: false, key: this.props.resetKey };
+  static getDerivedStateFromError() {
+    return { err: true };
+  }
+  static getDerivedStateFromProps(p: { resetKey: string }, s: { err: boolean; key: string }) {
+    return p.resetKey !== s.key ? { err: false, key: p.resetKey } : null;
+  }
+  componentDidCatch(e: unknown) {
+    console.error('game screen crashed', e);
+  }
+  render() {
+    if (this.state.err)
+      return (
+        <div className="paper pad center-stack">
+          <Character avatar={{ c: 'khazzoun', col: -1, hat: null, face: null, neck: null }} expr="confused" size={110} />
+          <p>صار خلل بالشاشة. اللعبة لسا شغالة، وبترجع لحالها بالمرحلة الجاية.</p>
+          <Btn kind="saffron" icon="refresh" onClick={() => location.reload()}>
+            حدّث الصفحة
+          </Btn>
+        </div>
+      );
+    return this.props.children;
+  }
+}
+
 function GameStage({ room }: { room: RoomView }) {
   const g = room.game!;
   const id = g.gameId as keyof typeof GAME_SCREENS;
@@ -79,7 +106,12 @@ function GameStage({ room }: { room: RoomView }) {
           </div>
         }
       >
-        <Screen {...props} />
+        {!(g.players as string[]).includes(room.me) && <div className="banner b-sky spectate-note">إنت بتتفرج هالجولة. بتلعب باللعبة الجاية.</div>}
+        <div className={(g.players as string[]).includes(room.me) ? '' : 'spectating'}>
+          <Boundary resetKey={g.key as string}>
+            <Screen key={`${g.gameId}-${g.round}-${(g.turnNo as number | undefined) ?? ''}`} {...props} />
+          </Boundary>
+        </div>
       </Suspense>
     </div>
   );
@@ -104,7 +136,7 @@ export default function Room({ code }: { code: string }) {
   const gid = room?.stage === 'playing' ? (room.game?.gameId as string) : null;
   useEffect(() => {
     if (!gid || !room) return;
-    const k = `${gid}-${room.party?.index ?? 0}`;
+    const k = `${gid}-${room.match}`;
     if (k === lastKey.current) return;
     lastKey.current = k;
     setIntro(gid);

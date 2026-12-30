@@ -1765,3 +1765,32 @@
   letter-spacing: 0.08em;
   text-decoration: none;
 }
+
+.spectating .g-screen button:not(.secret-card):not(summary),
+.spectating .g-screen input,
+.spectating .g-screen textarea,
+.spectating .text-input {
+  pointer-events: none;
+  opacity: 0.55;
+}
+.spectating .secret-card {
+  display: none;
+}
+.spectate-note {
+  margin-bottom: 10px;
+}
+.mask {
+  display: inline-flex;
+  gap: 4px;
+}
+.mask i {
+  font-style: normal;
+  width: 1.1em;
+  min-height: 1.3em;
+  border-bottom: 3px solid currentColor;
+  text-align: center;
+}
+.mask i.gap {
+  border: 0;
+  width: 0.6em;
+}

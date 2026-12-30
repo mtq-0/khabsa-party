@@ -26,7 +26,8 @@ export async function loadMe() {
   try {
     me.set(await api<Me | null>('/session'));
   } catch {
-    me.set(null);
+    // keep what we have (a flaky network must not log anybody out); first load falls back to "no session"
+    if (me.get() === undefined) me.set(null);
   }
 }
 export async function guest(name: string, avatar?: Avatar) {

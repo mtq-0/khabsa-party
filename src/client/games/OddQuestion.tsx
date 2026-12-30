@@ -14,7 +14,7 @@ export default function OddQuestion(p: GameProps) {
     <div className="answer-board">
       {answers.map((a, i) => (
         <div key={a.player} className={`answer-note rise d${(i % 5) + 1} ${rv?.outsider === a.player ? 'odd' : ''}`}>
-          <Character avatar={p.m(a.player)!.avatar} size={52} still expr={rv?.outsider === a.player ? 'exposed' : 'idle'} />
+          {p.m(a.player) && <Character avatar={p.m(a.player)!.avatar} size={52} still expr={rv?.outsider === a.player ? 'exposed' : 'idle'} />}
           <div>
             <Name p={p} id={a.player} />
             <p>

@@ -27,7 +27,7 @@ export default function OutsiderDraw(p: GameProps) {
   }, [g.key]);
   const strokes = useMemo(() => [...lines.map((l) => l.s), ...live, ...(pending ? [pending] : [])], [lines, live, pending]);
   const card = (
-    <SecretCard tone={mine.role === 'outsider' ? 'tomato' : 'mint'} autoOpen={g.phase !== 'reveal'} onSeen={() => g.phase === 'reveal' && send('seen', {}, { quiet: true })}>
+    <SecretCard key={g.phase === 'reveal' ? g.key : 'card'} tone={mine.role === 'outsider' ? 'tomato' : 'mint'} autoOpen={g.phase !== 'reveal'} onSeen={() => g.phase === 'reveal' && send('seen', {}, { quiet: true })}>
       {mine.role === 'outsider' ? (
         <>
           <p className="big-word">إنت برا الرسمة!</p>
@@ -57,7 +57,7 @@ export default function OutsiderDraw(p: GameProps) {
       <div className="g-screen">
         <Head p={p} title="شوف كلمتك" />
         {card}
-        <Waiting p={p} done={[]} label={`${g.seen}/${g.players.length} شافوا`} />
+        <p className="muted center-text"><span className="ltr">{g.seen}/{g.players.length}</span> شافوا بطاقاتهم</p>
       </div>
     );
   if (g.phase === 'turn' || g.phase === 'discuss' || g.phase === 'vote')
@@ -114,7 +114,7 @@ export default function OutsiderDraw(p: GameProps) {
         <div className="canvas-wrap small">
           <DrawCanvas strokes={strokes} canDraw={false} color={0} size={1} />
         </div>
-        {mine.options ? <Choices options={mine.options} onPick={(_, o) => send('guess', { choice: o })} cols={3} /> : <Banner><Name p={p} id={rv!.outsider} /> عم يخمّن...</Banner>}
+        {mine.options ? <Choices options={mine.options} chosen={null} onPick={(_, o) => send('guess', { choice: o })} cols={3} /> : <Banner><Name p={p} id={rv!.outsider} /> عم يخمّن...</Banner>}
       </div>
     );
   return (

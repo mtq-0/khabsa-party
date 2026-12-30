@@ -60,17 +60,23 @@ export function createSameBrain(): Mode<BrainState> {
     s.groups = groupAnswers(s.answers, [...(s.items[s.round - 1].alt ?? []), ...s.synonyms]);
     phase(s, 'review', ctx, REVIEW);
   }
-  function applyMerge(s: BrainState, m: MergeReq) {
-    const a = s.groups.find((g) => g.id === m.a);
-    const b = s.groups.find((g) => g.id === m.b);
-    if (!a || !b) return;
+  function applyMerge(s: BrainState, m: MergeReq, alias: Record<string, string>) {
+    const find = (id: string) => {
+      while (alias[id]) id = alias[id];
+      return id;
+    };
+    const a = s.groups.find((g) => g.id === find(m.a));
+    const b = s.groups.find((g) => g.id === find(m.b));
+    if (!a || !b || a === b) return;
+    alias[b.id] = a.id;
     a.members.push(...b.members);
     s.groups = s.groups.filter((g) => g !== b);
   }
   function score(s: BrainState, ctx: Ctx) {
+    const alias: Record<string, string> = {};
     for (const m of s.merges) {
       const yes = Object.values(m.votes).filter(Boolean).length;
-      if (yes * 2 > s.players.length) applyMerge(s, m);
+      if (yes * 2 > s.players.length) applyMerge(s, m, alias);
     }
     for (const g of s.groups) {
       for (const p of g.members) {

@@ -139,7 +139,10 @@ export function TextInput({ onSubmit, placeholder, max = 60, done, doneText = '�
   );
 }
 
-export function Choices({ options, chosen, correct, onPick, disabled, cols = 2 }: { options: string[]; chosen?: number | string | null; correct?: number | string | null; onPick: (i: number, o: string) => void; disabled?: boolean; cols?: number }) {
+export function Choices({ options, chosen: serverChosen, correct, onPick, disabled, cols = 2 }: { options: string[]; chosen?: number | string | null; correct?: number | string | null; onPick: (i: number, o: string) => void; disabled?: boolean; cols?: number }) {
+  const [local, setLocal] = useState<{ opts: string; i: number } | null>(null);
+  const sig = options.join('|');
+  const chosen = serverChosen ?? (local && local.opts === sig ? local.i : null);
   return (
     <div className="choices" style={{ ['--cols' as string]: cols }}>
       {options.map((o, i) => {
@@ -147,7 +150,7 @@ export function Choices({ options, chosen, correct, onPick, disabled, cols = 2 }
         const isRight = correct != null && (correct === i || correct === o);
         const isWrong = correct != null && isChosen && !isRight;
         return (
-          <button key={i} className={`choice c${i % 4} ${isChosen ? 'chosen' : ''} ${isRight ? 'right' : ''} ${isWrong ? 'wrong' : ''}`} disabled={disabled || chosen != null} onClick={() => (sfx('vote'), buzz(15), onPick(i, o))}>
+          <button key={i} className={`choice c${i % 4} ${isChosen ? 'chosen' : ''} ${isRight ? 'right' : ''} ${isWrong ? 'wrong' : ''}`} disabled={disabled || chosen != null} onClick={() => (sfx('vote'), buzz(15), setLocal({ opts: sig, i }), onPick(i, o))}>
             <bdi>{o}</bdi>
           </button>
         );
@@ -202,7 +205,7 @@ export function Banner({ children, tone = 'saffron' }: { children: ReactNode; to
 export function NextBtn({ p, label = 'الجولة الجاية' }: { p: GameProps; label?: string }) {
   if (!p.host) return <p className="muted center-text">المضيف بيكمّل، أو بتكمّل لحالها بعد شوي.</p>;
   return (
-    <Btn kind="tomato" icon="play" onClick={() => p.send('host:next', {}, { quiet: true }).then((ok) => ok || p.send('host:skip', {}, { quiet: true }))}>
+    <Btn kind="tomato" icon="play" onClick={() => p.send('host:next', {}, { quiet: true }).then((ok) => !ok && p.send('host:skip', {}, { quiet: true }))}>
       {label}
     </Btn>
   );

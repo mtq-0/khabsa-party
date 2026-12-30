@@ -10,7 +10,7 @@ import type { RoomView } from '../../shared/protocol.ts';
 import { api } from '../lib/api.ts';
 import { prefs } from '../lib/prefs.ts';
 import { Store } from '../lib/store.ts';
-import { on, roomState, sendRtc, sendVoice } from '../net/room.ts';
+import { netStatus, on, roomState, sendRtc, sendVoice } from '../net/room.ts';
 
 export interface VoiceState {
   joined: boolean;
@@ -216,7 +216,13 @@ function reconcile(room: RoomView | null) {
   }
 }
 
-export async function joinVoice() {
+let joining: Promise<void> | null = null;
+export function joinVoice(): Promise<void> {
+  if (voice.get().joined) return Promise.resolve();
+  joining ??= doJoin().finally(() => (joining = null));
+  return joining;
+}
+async function doJoin() {
   if (voice.get().joined) return;
   try {
     const ice = await api<{ iceServers: RTCIceServer[]; relay: boolean }>('/voice/ice');
@@ -302,3 +308,15 @@ export function resumeVoiceAudio() {
 
 // test hook (local development only): lets the browser voice test read connection state
 if (['localhost', '127.0.0.1'].includes(location.hostname)) (window as unknown as { __voice: typeof voice }).__voice = voice;
+
+// after a reconnect the server has forgotten our voice status (and peers dropped us): announce it again
+let lastNet = netStatus.get();
+netStatus.subscribe(() => {
+  const now = netStatus.get();
+  if (now === 'open' && lastNet !== 'open' && voice.get().joined) {
+    for (const id of [...peers.keys()]) closePeer(id);
+    sendVoice(true, voice.get().muted);
+    setTimeout(() => reconcile(roomState.get()), 300);
+  }
+  lastNet = now;
+});

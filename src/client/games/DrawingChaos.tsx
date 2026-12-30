@@ -7,35 +7,41 @@ import type { GameProps } from '../room/ctx.ts';
 import { getBlob, serverNow } from '../net/room.ts';
 import { Btn } from '../ui/kit.tsx';
 import { DrawCanvas, Drawing, Tools, removeLastGroup } from './Canvas.tsx';
-import { Banner, Head, Name, TextInput, Waiting } from './common.tsx';
+import { Banner, Head, Name, TextInput, Waiting, nm } from './common.tsx';
 
 interface Entry { by: string; kind: 'text' | 'draw'; text: string | null; blob: string | null; missing: boolean }
 
 function Blob({ id }: { id: string }) {
   const [s, setS] = useState<Stroke[] | null>(null);
+  const [done, setDone] = useState(false);
   useEffect(() => {
     let live = true;
-    getBlob<Stroke[]>(id).then((d) => live && setS(d));
+    getBlob<Stroke[]>(id).then((d) => {
+      if (!live) return;
+      setS(d);
+      setDone(true);
+    });
     return () => {
       live = false;
     };
   }, [id]);
-  return s ? <Drawing strokes={s} /> : <div className="draw-placeholder">...</div>;
+  return s ? <Drawing strokes={s} /> : <div className="draw-placeholder">{s === null && done ? 'ما في رسمة' : '...'}</div>;
 }
 
-function Sketchpad({ p, onSubmit }: { p: GameProps; onSubmit: (s: Stroke[]) => void }) {
+function Sketchpad({ p, onSubmit }: { p: GameProps; onSubmit: (s: Stroke[]) => Promise<boolean> | void }) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [color, setColor] = useState(0);
   const [size, setSize] = useState(1);
   const sent = useRef(false);
   const latest = useRef(strokes);
+  const ink = strokes.reduce((t, s) => t + s.p.length / 2, 0);
   latest.current = strokes;
   // hand in automatically just before time runs out
   useEffect(() => {
     const t = setInterval(() => {
       if (!sent.current && p.g.deadline && p.g.deadline - serverNow() < 2600) {
         sent.current = true;
-        onSubmit(latest.current);
+        Promise.resolve(onSubmit(latest.current)).then((ok) => ok === false && (sent.current = false));
       }
     }, 300);
     return () => clearInterval(t);
@@ -43,7 +49,7 @@ function Sketchpad({ p, onSubmit }: { p: GameProps; onSubmit: (s: Stroke[]) => v
   return (
     <>
       <div className="canvas-wrap">
-        <DrawCanvas strokes={strokes} canDraw color={color} size={size} onStroke={(s) => setStrokes((l) => [...l, s])} />
+        <DrawCanvas strokes={strokes} canDraw={strokes.length < 300 && ink < 5800} color={color} size={size} maxPoints={600} onStroke={(s) => setStrokes((l) => [...l, s])} />
       </div>
       <Tools color={color} size={size} setColor={setColor} setSize={setSize} onUndo={() => setStrokes((l) => removeLastGroup(l))} onClear={() => setStrokes([])} />
       <Btn
@@ -52,7 +58,7 @@ function Sketchpad({ p, onSubmit }: { p: GameProps; onSubmit: (s: Stroke[]) => v
         disabled={!strokes.length}
         onClick={() => {
           sent.current = true;
-          onSubmit(strokes);
+          Promise.resolve(onSubmit(strokes)).then((ok) => ok === false && (sent.current = false));
         }}
       >
         سلّم الرسمة
@@ -79,7 +85,7 @@ function Chain({ p, owner, entries, reveal }: { p: GameProps; owner: string; ent
           <div className="chain-by">
             {p.m(e.by) && <Character avatar={p.m(e.by)!.avatar} size={36} still />}
             <small>
-              <bdi>{p.m(e.by)?.name}</bdi> {i === 0 ? 'كتب' : e.kind === 'draw' ? 'رسم' : 'فهم'}
+              <bdi>{nm(p, e.by)}</bdi> {i === 0 ? 'كتب' : e.kind === 'draw' ? 'رسم' : 'فهم'}
             </small>
           </div>
           {e.kind === 'text' ? <p className="chain-text">«{e.text}»</p> : e.blob ? <Blob id={e.blob} /> : null}
@@ -164,7 +170,7 @@ export default function DrawingChaos(p: GameProps) {
                   {e.kind === 'text' ? <p className="chain-text">«{e.text}»</p> : e.blob ? <Blob id={e.blob} /> : null}
                   <div className="row">
                     <small className="muted">
-                      <bdi>{p.m(e.by)?.name}</bdi>
+                      <bdi>{nm(p, e.by)}</bdi>
                     </small>
                     {can && g.phase === 'vote' && (
                       <Btn size="sm" kind={chosen ? 'mint' : 'stone'} icon="heart" onClick={() => send('vote', { entry: key, kind: e.kind })}>

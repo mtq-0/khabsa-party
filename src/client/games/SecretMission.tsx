@@ -115,7 +115,7 @@ export default function SecretMission(p: GameProps) {
           const total = c?.result ? Object.values(c.result).length : 0;
           return (
             <div key={id} className="list-row paper">
-              <Character avatar={p.m(id)?.avatar ?? p.m(me)!.avatar} size={44} still expr={c && yes * 2 > total ? 'win' : burned[id] ? 'exposed' : 'idle'} />
+              {p.m(id) && <Character avatar={p.m(id)!.avatar} size={44} still expr={c && yes * 2 > total ? 'win' : burned[id] ? 'exposed' : 'idle'} />}
               <div className="grow">
                 <Name p={p} id={id} />
                 <p>{m}</p>

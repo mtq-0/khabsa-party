@@ -4,7 +4,7 @@ import { sfx } from '../audio/audio.ts';
 import { Character } from '../art/Character.tsx';
 import type { GameProps } from '../room/ctx.ts';
 import { useNow } from '../ui/kit.tsx';
-import { Choices, Head, Points, Waiting } from './common.tsx';
+import { Choices, Head, Points, Waiting , nm } from './common.tsx';
 
 export default function SpeedQuiz(p: GameProps) {
   const { g, me, send } = p;
@@ -35,7 +35,7 @@ export default function SpeedQuiz(p: GameProps) {
       {!rv && <Waiting p={p} done={g.answered ?? []} label="لسا بيفكروا" />}
       {rv && (
         <>
-          {rv.first && <p className="center-text">أسرع جواب صح: <b>{p.m(rv.first)?.name}</b></p>}
+          {rv.first && <p className="center-text">أسرع جواب صح: <b>{nm(p, rv.first)}</b></p>}
           <Points p={p} pts={rv.pts} />
         </>
       )}

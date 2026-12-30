@@ -8,6 +8,20 @@ Living log. Newest status first. See docs/ for architecture, rules and deploymen
 ## Live
 - https://khabsa.mtq974410.workers.dev (Cloudflare Workers, deployed 2026-12-30). Verified live: home, room links, photos, security headers, guest + account registration, and `scripts/sim.mjs` (4 bots: outsider, most-likely, speed-quiz, a 3-game party) passed against it.
 
+## Review pass (2026-12-30)
+Two independent code reviews (server + client) found 45 issues; all confirmed ones are fixed, each with a regression
+test in `tests/regressions.test.ts` (96 tests total pass). Highlights:
+- Rooms: 50 ms alarm loop when an empty room's host was offline (would burn free-plan quotas); members left "online"
+  forever after a server restart; hint letters not broadcast; games starting with too few players after someone left
+  in the countdown (also inside parties); host skip double-taps skipping two phases (host actions now carry the phase key).
+- Progression: no XP for solo or skipped-through games (< 1 min); match recording is one transaction.
+- Engines: make-laugh bonus rule, who's-with-me ending early, draw & guess double turns, jury-less court, five-seconds
+  stall, same-brain chained merges, cursed-word chat masking and void reports, taboo spectators, believe-lie house lies.
+- Client: crash after a player left (plus an error boundary around every game screen), blank draw & guess canvas after a
+  refresh, chat history on reconnect, voice silently dropping after a reconnect, double voice join, double-sent
+  answers, spectators getting buttons that always fail, names of players who left, RTL hint letters, drawing limits,
+  dead-socket detection on phones, stale versions after a server restart.
+
 ## Done
 - Reference analysis of the original KHABSA (read-only clone, never modified): 8 modes, ~6,600 content items, 225 licensed photo pairs extracted to `content/` + `public/photos/`.
 - Architecture: Cloudflare Worker + one Durable Object per room (hibernating WebSockets, alarms = authoritative timers) + D1 + static assets. React 19 + Vite client, no state library.

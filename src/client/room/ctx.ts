@@ -14,10 +14,16 @@ export interface GameProps<V = Record<string, any>> {
   send: (type: string, payload?: unknown, opts?: { quiet?: boolean }) => Promise<boolean>;
 }
 
+const inFlight = new Set<string>();
+
 export function makeSend(key: string) {
   return async (type: string, payload?: unknown, opts?: { quiet?: boolean }) => {
+    // the same action for the same phase is sent once (double taps, impatient players)
+    const sig = `${key}|${type}|${JSON.stringify(payload ?? {})}`;
+    if (inFlight.has(sig)) return false;
+    inFlight.add(sig);
     try {
-      await act(`g:${type}`, payload ?? {}, type.startsWith('host:') ? undefined : key);
+      await act(`g:${type}`, payload ?? {}, key);
       return true;
     } catch (e) {
       if (!opts?.quiet) {
@@ -26,6 +32,8 @@ export function makeSend(key: string) {
         sfx('bad');
       }
       return false;
+    } finally {
+      inFlight.delete(sig);
     }
   };
 }
